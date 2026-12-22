@@ -22,6 +22,7 @@ A calorie tracker built around your own ideas, and a resume project that shows r
 - Barcode scanning, social features, AI features, exercise tracking.
 - Meals that log themselves on a schedule. "Log again" comes first.
 - Password reset by email. It needs an email service, so it must be added before strangers use the site.
+- Clearing out abandoned guest users. Needed once the site is online.
 
 ## What would make this a failure
 
@@ -32,7 +33,15 @@ A calorie tracker built around your own ideas, and a resume project that shows r
 ## Features
 
 ### Accounts
-Sign up and log in with email and password. Every page and every data request works only on the logged-in user's own data.
+Sign up and log in with email and password. An account is optional.
+
+Guest mode (added 2026-12-22):
+- The site opens straight into the tracker. The first time a visitor saves something, a guest user is created for that browser.
+- Guests get every feature. A "Save your data with an account" link is always visible, with a note that guest data stays in this browser only.
+- Signing up, or logging in to an existing account, moves everything the guest saved into that account. Nothing already in the account is replaced.
+- If the move fails, the guest's data is kept.
+
+Every page and every data request works only on the current user's own data, guest or not.
 
 ### Food search and daily log
 - Search the USDA food database, choose an amount, and add it to breakfast, lunch, dinner or snacks.
@@ -115,6 +124,7 @@ Your PC has Node, npm, Git and VS Code. It does not have Docker or PostgreSQL.
 
 - Weekly target math: over, under, unlogged days, the 20% limit, Monday and Sunday.
 - User A cannot read, edit or delete anything belonging to user B.
+- Guest data moves into an account completely, or stays with the guest. It is never lost or mixed.
 - Editing a custom meal leaves past entries unchanged.
 - Copying a day adds and does not replace.
 - One full browser journey: sign up, search, log a food, see the total change.
@@ -122,7 +132,7 @@ Your PC has Node, npm, Git and VS Code. It does not have Docker or PostgreSQL.
 ## Build order
 
 1. Project setup and database
-2. Accounts and login
+2. Accounts, login and guest mode
 3. Food search and daily log
 4. Custom meals
 5. Repeat meals
