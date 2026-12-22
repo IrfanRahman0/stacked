@@ -1,14 +1,18 @@
 "use client";
 
 import { useActionState } from "react";
-import { type SaveState, saveWeightAction } from "./actions";
+import { saveWeightAction } from "./actions";
 import { localDate } from "./local-date";
 
 export function WeightForm() {
   const [state, action, pending] = useActionState(
-    (previous: SaveState, formData: FormData) => {
-      formData.set("date", localDate());
-      return saveWeightAction(previous, formData);
+    async (_previous: { error?: string; pounds?: string }, form: FormData) => {
+      form.set("date", localDate());
+      const { error } = await saveWeightAction(form).catch(() => ({
+        error: "Couldn't save. Check that the site is running, then try again.",
+      }));
+      // Forms empty themselves after submitting, so put the number back.
+      return error ? { error, pounds: String(form.get("pounds")) } : {};
     },
     {},
   );
@@ -25,6 +29,7 @@ export function WeightForm() {
         max="1500"
         step="0.1"
         required
+        defaultValue={state.pounds}
         aria-describedby="weight-error"
       />
       <button disabled={pending}>{pending ? "Saving…" : "Save"}</button>

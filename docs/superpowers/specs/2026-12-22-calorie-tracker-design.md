@@ -75,7 +75,7 @@ Example: 14,000 a week is 2,000 a day. Monday is on target and Tuesday is 300 ov
 Charts of daily calories against target, and body weight over time. Weight is a single optional number per day.
 
 ### Look and feel
-Colors, fonts, spacing and corner shapes are defined in one place, so the look can change without touching the features. Light and dark mode. Early steps use a plain look; at the design step you choose from a few directions.
+Colors, fonts, spacing and corner shapes are defined in one place, so the look can change without touching the features. Light and dark mode. Early steps use a plain look; at step 4 you choose from a few directions.
 
 The site must work on a phone screen, by keyboard, and with readable contrast.
 
@@ -134,10 +134,13 @@ Your PC has Node, npm, Git and VS Code. It does not have Docker or PostgreSQL.
 1. Project setup and database
 2. Accounts, login and guest mode
 3. Food search and daily log
-4. Custom meals
-5. Repeat meals
-6. Weekly goals and history charts
-7. Your design, then putting it online when you say so
+4. Your design (moved up on 2026-12-22, so later features are built in your style)
+5. Custom meals
+6. Repeat meals
+7. Weekly goals and history charts
+8. Putting it online, when you say so
+
+New features can be added at any point. Before going online: confirm login rate limiting works, and stop database errors from writing session tokens and password hashes to the server log.
 
 Each step ends with working software, passing tests, an explanation, and your chance to change things.
 

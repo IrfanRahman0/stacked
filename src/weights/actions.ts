@@ -6,12 +6,9 @@ import { getAuth } from "@/auth/auth";
 import { getDb } from "@/db/client";
 import { parseWeight, saveWeight } from "./weights";
 
-export type SaveState = { error?: string };
-
 export async function saveWeightAction(
-  _previous: SaveState,
   formData: FormData,
-): Promise<SaveState> {
+): Promise<{ error?: string }> {
   const weight = parseWeight({
     date: formData.get("date"),
     pounds: formData.get("pounds"),

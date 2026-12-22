@@ -1,8 +1,8 @@
 import { and, eq, notInArray } from "drizzle-orm";
 import type { Db } from "@/db/client";
-import { weights } from "@/db/schema";
+import { user, weights } from "@/db/schema";
 
-/** Gives a guest's data to an account: all of it, or none if anything fails. */
+/** Moves a guest's data to an account and deletes the guest: all of it, or nothing. */
 export async function moveGuestData(
   db: Db,
   guestId: string,
@@ -22,5 +22,6 @@ export async function moveGuestData(
         and(eq(weights.userId, guestId), notInArray(weights.date, accountDays)),
       );
     await tx.delete(weights).where(eq(weights.userId, guestId));
+    await tx.delete(user).where(eq(user.id, guestId));
   });
 }

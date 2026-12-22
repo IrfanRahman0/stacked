@@ -1,8 +1,9 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { createAuth } from "@/auth/auth";
+import { getCurrentUser } from "@/auth/current-user";
 import { ada, cookieFrom, post } from "@/auth/test-helpers";
 import { getDb } from "@/db/client";
-import { user, weights } from "@/db/schema";
+import { session, user, weights } from "@/db/schema";
 import { testDb } from "@/db/test-db";
 import { saveWeightAction } from "./actions";
 
@@ -13,17 +14,26 @@ vi.mock("@/db/client", async (original) => ({
 vi.mock("next/cache", () => ({ refresh: () => {} }));
 
 // Stands in for the visitor's browser: remembers cookies between saves.
-const browser = vi.hoisted(() => ({ cookies: new Map<string, string>() }));
-vi.mock("next/headers", () => ({
-  cookies: async () => ({
-    set: (name: string, value: string) => browser.cookies.set(name, value),
-  }),
-  headers: async () =>
-    new Headers({
-      cookie: [...browser.cookies]
+const browser = vi.hoisted(() => {
+  const cookies = new Map<string, string>();
+  return {
+    cookies,
+    maxAges: [] as (number | undefined)[],
+    header: () =>
+      [...cookies]
         .map(([name, value]) => `${name}=${encodeURIComponent(value)}`)
         .join("; "),
-    }),
+  };
+});
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    toString: browser.header,
+    set: (name: string, value: string, options: { maxAge?: number }) => {
+      browser.cookies.set(name, value);
+      browser.maxAges.push(options.maxAge);
+    },
+  }),
+  headers: async () => new Headers({ cookie: browser.header() }),
 }));
 
 const getTestDb = testDb();
@@ -35,7 +45,7 @@ beforeEach(() => {
 function save(fields: Record<string, string>) {
   const form = new FormData();
   for (const [name, value] of Object.entries(fields)) form.set(name, value);
-  return saveWeightAction({}, form);
+  return saveWeightAction(form);
 }
 const allUsers = () => getTestDb().select().from(user);
 const allWeights = () => getTestDb().select().from(weights);
@@ -84,4 +94,25 @@ test("a user id sent in the form is ignored", async () => {
   await save({ date: "2026-12-21", pounds: "180", userId: "victim" });
   const [saved] = await allWeights();
   expect(saved.userId).not.toBe("victim");
+});
+
+test("saving extends the 90 days; only viewing does not", async () => {
+  const day = 24 * 60 * 60 * 1000;
+  const daysLeft = async () => {
+    const [row] = await getTestDb().select().from(session);
+    return Math.round((row.expiresAt.getTime() - Date.now()) / day);
+  };
+  await save({ date: "2026-12-21", pounds: "180" });
+  await getTestDb()
+    .update(session)
+    .set({ expiresAt: new Date(Date.now() + 10 * day) });
+  browser.maxAges.length = 0;
+
+  expect(await getCurrentUser()).not.toBeNull();
+  expect(await daysLeft()).toBe(10);
+  expect(browser.maxAges).toEqual([]);
+
+  await save({ date: "2026-12-22", pounds: "179" });
+  expect(await daysLeft()).toBe(90);
+  expect(browser.maxAges).toEqual([(90 * day) / 1000]);
 });

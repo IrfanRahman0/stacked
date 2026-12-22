@@ -21,8 +21,10 @@ export function createAuth(db: Db) {
     telemetry: { enabled: false },
     plugins: [
       anonymous({
-        // Better Auth deletes the guest right after this. If it throws, the
-        // login is refused and the guest is kept, so never catch errors here.
+        // moveGuestData deletes the guest itself, together with the move.
+        disableDeleteAnonymousUser: true,
+        // If this throws, the login is refused and the guest is kept, so never
+        // catch errors here.
         onLinkAccount: ({ anonymousUser, newUser }) =>
           moveGuestData(db, anonymousUser.user.id, newUser.user.id),
       }),

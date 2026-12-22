@@ -4,6 +4,7 @@ import { user, weights } from "@/db/schema";
 import { testDb } from "@/db/test-db";
 import { listWeights, saveWeight } from "@/weights/weights";
 import { createAuth } from "./auth";
+import { moveGuestData } from "./move-guest-data";
 import { ada, type Auth, cookieFrom, post, sessionFor } from "./test-helpers";
 
 const getTestDb = testDb();
@@ -102,6 +103,21 @@ test("if the move fails halfway, the guest keeps everything and can retry", asyn
 
   await signIn("/sign-in/email", ada, guest.cookie);
   expect(await listWeights(db, id)).toEqual([day2, day1]);
+});
+
+test("the guest is deleted in the same step as the move, so no save can slip between", async () => {
+  const db = getTestDb();
+  const guest = await newGuest();
+  const account = await signIn("/sign-up/email", ada);
+  await moveGuestData(db, guest.id, account.id);
+  await expect(saveWeight(db, guest.id, day1)).rejects.toThrow();
+});
+
+test("a guest can't be cut off from their data by the library's delete address", async () => {
+  const guest = await newGuest();
+  await saveWeight(getTestDb(), guest.id, day1);
+  await post(auth, "/delete-anonymous-user", { cookie: guest.cookie });
+  expect(await sessionFor(auth, guest.cookie)).not.toBeNull();
 });
 
 test("every table that belongs to a user is covered by the move", async () => {
