@@ -1,0 +1,140 @@
+# Calorie Tracker: design
+
+Status: approved 2026-12-22.
+
+Items marked **(proposed)** were Claude's suggestions, accepted with the plan.
+
+## Why
+
+A calorie tracker built around your own ideas, and a resume project that shows real software engineering skills. You should be able to explain every part of it in an interview.
+
+## Goals
+
+- Log food quickly and see where the day and week stand.
+- Weekly goals, repeat meals and custom meals.
+- A design you can customize to your liking.
+- Built one step at a time, with each step explained, shown working, and open to changes before the next.
+- Saved and run on your PC. It goes online only when you say so.
+
+## Not in the first version
+
+- App store apps. The site can be installed on a phone's home screen once it is online.
+- Barcode scanning, social features, AI features, exercise tracking.
+- Meals that log themselves on a schedule. "Log again" comes first.
+- Password reset by email. It needs an email service, so it must be added before strangers use the site.
+
+## What would make this a failure
+
+- Code you can't explain.
+- One user being able to see or change another user's data.
+- Past days changing because a food or meal was edited later.
+
+## Features
+
+### Accounts
+Sign up and log in with email and password. Every page and every data request works only on the logged-in user's own data.
+
+### Food search and daily log
+- Search the USDA food database, choose an amount, and add it to breakfast, lunch, dinner or snacks.
+- Edit or delete any entry.
+- The daily view shows calories, protein, carbs and fat against the day's targets.
+- If the USDA service is down, search says so. Custom meals, repeat meals and the log still work.
+
+### Custom meals
+- Give it a name, then either type in the totals or build it from foods found in search and let the app add them up.
+- Private to the user who made it.
+- Editing or deleting one never changes days already logged.
+
+### Repeat meals
+- "Log again" on any past meal adds it to today.
+- "Copy day" adds every entry from a past day to a chosen day. It adds to that day and never replaces what is there.
+
+### Weekly goals
+You set a weekly calorie target. Protein, carbs and fat targets are optional and work the same way. The week starts on Monday **(proposed)**.
+
+Today's target = (weekly target - the total from earlier days this week) / days left, including today.
+
+Rules, all **(proposed)**:
+- An earlier day with nothing logged counts as exactly on target. Forgetting to log should not give you extra food later.
+- Today's target stays within 20% of the normal daily amount, so one big day never leads to an extreme target the next.
+- Anything over or under at the end of the week does not carry into the next week.
+- Changing a goal affects the current week onward. Past weeks keep the goal they had.
+
+Example: 14,000 a week is 2,000 a day. Monday is on target and Tuesday is 300 over. The other five days become 1,940 each.
+
+### History
+Charts of daily calories against target, and body weight over time. Weight is a single optional number per day.
+
+### Look and feel
+Colors, fonts, spacing and corner shapes are defined in one place, so the look can change without touching the features. Light and dark mode. Early steps use a plain look; at the design step you choose from a few directions.
+
+The site must work on a phone screen, by keyboard, and with readable contrast.
+
+## Approaches considered
+
+### Website or app
+| Option | Trade-off |
+|---|---|
+| **Website, installable on a phone (picked)** | One codebase, and a recruiter can try it from a link |
+| Native phone app | Better phone features, but store setup and harder to demo |
+
+### Database while building
+Your PC has Node, npm, Git and VS Code. It does not have Docker or PostgreSQL.
+
+| Option | Trade-off |
+|---|---|
+| **PGlite: PostgreSQL that runs inside the project (proposed)** | Nothing extra to install, and the same database language as the online version. Handles one app at a time, which is fine on your PC |
+| Install PostgreSQL | Closest to the online version, but another program to set up and keep running |
+| SQLite | Very simple, but the database code would need changing before going online |
+
+## How it is built
+
+- **TypeScript, React and Next.js:** the pages and the server code in one project.
+- **PostgreSQL through Drizzle:** PGlite on your PC and a hosted PostgreSQL later. Drizzle keeps a written history of database changes.
+- **Better Auth:** handles password storage and login sessions. Writing our own login security would be a risk, not a selling point.
+- **USDA FoodData Central:** called only from the server, so the key never reaches the browser. You will need to request a free key yourself; it goes in a local file that Git ignores.
+- **Vitest and Playwright:** tests for the logic, and for the main journeys in a real browser.
+- **GitHub Actions:** runs the tests on every push, once the project is on GitHub.
+
+## Data
+
+| Table | Holds |
+|---|---|
+| users, sessions, accounts | Managed by Better Auth |
+| log_entries | user, date, meal, name, amount, calories, protein, carbs, fat |
+| custom_meals | user, name, totals if typed in |
+| custom_meal_items | the foods and amounts in a built meal |
+| weekly_goals | user, first week it applies to, calorie and macro targets |
+| weights | user, date, weight |
+
+- A log entry stores its own copy of the name and numbers. That is what keeps past days from changing.
+- A log entry's date is the user's calendar date, not a timestamp, so late-night meals land on the right day.
+- The server checks all input: no negative amounts, no missing names, sensible upper limits.
+
+## Tests that must exist
+
+- Weekly target math: over, under, unlogged days, the 20% limit, Monday and Sunday.
+- User A cannot read, edit or delete anything belonging to user B.
+- Editing a custom meal leaves past entries unchanged.
+- Copying a day adds and does not replace.
+- One full browser journey: sign up, search, log a food, see the total change.
+
+## Build order
+
+1. Project setup and database
+2. Accounts and login
+3. Food search and daily log
+4. Custom meals
+5. Repeat meals
+6. Weekly goals and history charts
+7. Your design, then putting it online when you say so
+
+Each step ends with working software, passing tests, an explanation, and your chance to change things.
+
+## Folder location
+
+The project lives in `C:\Users\Irfan\Calorie Tracker`, outside OneDrive, because syncing a web project's tool files and live database can lock or damage them. GitHub will be the backup.
+
+## Left to the builder
+
+File layout, component structure, exact page addresses, chart library, and the wording of messages.

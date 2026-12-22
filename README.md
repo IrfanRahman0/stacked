@@ -1,0 +1,32 @@
+# Calorie Tracker
+
+A calorie and macro tracker with weekly goals, repeat meals and custom meals. In progress.
+
+Built with Next.js, TypeScript, PostgreSQL and Drizzle.
+
+## Run it
+
+```
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. The site is only reachable from this computer.
+
+## Check it
+
+```
+npm test
+npm run lint
+npm run build
+```
+
+`/api/health` reports whether the database is working.
+
+## Database
+
+PostgreSQL runs inside the app through PGlite, and its data lives in `.data/`. Deleting that folder deletes everything you have logged.
+
+To change a table, edit `src/db/schema.ts`, run `npm run db:generate`, and restart the app. The change is applied when the database is next used.
+
+Never run two copies of the app at once. They would share the database folder and could corrupt it.
