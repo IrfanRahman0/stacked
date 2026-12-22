@@ -2,14 +2,17 @@
 
 A calorie and macro tracker with weekly goals, repeat meals and custom meals. In progress.
 
-Built with Next.js, TypeScript, PostgreSQL and Drizzle.
+Built with Next.js, TypeScript, PostgreSQL, Drizzle and Better Auth.
 
 ## Run it
 
 ```
 npm install
+npm run setup
 npm run dev
 ```
+
+`npm run setup` creates `.env.local` with a random secret that signs login cookies. Keep that file private.
 
 Open http://localhost:3000. The site is only reachable from this computer.
 

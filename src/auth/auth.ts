@@ -1,0 +1,28 @@
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { nextCookies } from "better-auth/next-js";
+import { type Db, getDb } from "@/db/client";
+import * as schema from "@/db/schema";
+
+const NINETY_DAYS = 60 * 60 * 24 * 90;
+
+export function createAuth(db: Db) {
+  return betterAuth({
+    // transaction: a sign-up that fails halfway leaves nothing behind.
+    database: drizzleAdapter(db, { provider: "pg", schema, transaction: true }),
+    emailAndPassword: { enabled: true },
+    // The default of 7 days would lose a guest's data after a week away.
+    session: { expiresIn: NINETY_DAYS },
+    trustedOrigins: ["http://localhost:3000", "http://127.0.0.1:3000"],
+    // Otherwise the library skips this check in tests, hiding any mistake.
+    advanced: { disableOriginCheck: false },
+    telemetry: { enabled: false },
+    plugins: [nextCookies()], // must stay last
+  });
+}
+
+let shared: ReturnType<typeof createAuth> | undefined;
+
+export async function getAuth() {
+  return (shared ??= createAuth(await getDb()));
+}

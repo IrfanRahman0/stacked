@@ -8,10 +8,12 @@
     "start": "next start -H 127.0.0.1 -p 3000",
     "lint": "eslint",
     "test": "vitest run",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "setup": "node scripts/setup.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
     "react": "19.3.1",

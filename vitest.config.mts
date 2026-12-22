@@ -6,5 +6,12 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   // Each database test starts a real PostgreSQL, which can be slow on a busy PC.
-  test: { environment: "node", testTimeout: 30_000 },
+  test: {
+    environment: "node",
+    testTimeout: 30_000,
+    env: {
+      BETTER_AUTH_SECRET: "only-for-tests-only-for-tests-only-for-tests",
+      BETTER_AUTH_URL: "http://localhost:3000",
+    },
+  },
 });
