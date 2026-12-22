@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { access, cp, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -61,4 +61,18 @@ test("a failed open is retried on the next call", async () => {
 
   vi.stubEnv("PGLITE_DIR", path.join(tmp, "shared"));
   await expect(getDb()).resolves.toBeDefined();
+});
+
+test("a blank PGLITE_DIR still saves to disk", async () => {
+  const project = process.cwd();
+  await cp("drizzle", path.join(tmp, "drizzle"), { recursive: true });
+  vi.stubEnv("PGLITE_DIR", "");
+  process.chdir(tmp); // so the default folder is not the real database
+  try {
+    await (await getDb()).$client.close();
+    globalThis.sharedDb = undefined;
+    await access(path.join(tmp, ".data", "pglite", "PG_VERSION"));
+  } finally {
+    process.chdir(project);
+  }
 });

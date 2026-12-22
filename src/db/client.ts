@@ -29,7 +29,7 @@ export function getDb(): Promise<Db> {
   // Kept on globalThis because dev reloads re-run this file, and opening the
   // same folder twice can corrupt it.
   globalThis.sharedDb ??= createDb(
-    process.env.PGLITE_DIR ?? path.join(".data", "pglite"),
+    process.env.PGLITE_DIR || path.join(".data", "pglite"),
   ).catch((error) => {
     globalThis.sharedDb = undefined;
     throw error;

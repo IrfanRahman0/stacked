@@ -39,7 +39,7 @@
 | `src/db/schema.ts` | Table definitions |
 | `src/db/client.ts` | Opens the database and runs migrations |
 | `drizzle/` | Generated migration files, committed |
-| `drizzle.config.ts`, `vitest.config.ts` | Tool settings |
+| `drizzle.config.ts`, `vitest.config.mts` | Tool settings |
 | `README.md` | What this is and how to run it |
 
 ---
@@ -47,7 +47,7 @@
 ### Task 1: A running website with a test setup
 
 **Files:**
-- Create: the create-next-app files, `vitest.config.ts`
+- Create: the create-next-app files, `vitest.config.mts`
 - Modify: `src/app/layout.tsx`, `src/app/page.tsx`, `.gitignore`, `package.json`, `README.md`
 - Test: `src/app/page.test.tsx`
 
@@ -64,7 +64,7 @@ npx create-next-app@16.5.3 calorie-tracker --ts --eslint --app --src-dir --tailw
 
 - [ ] **Step 2: Install packages in the project folder**
 
-Run `npm install`, then `npm install -D vitest@5`. Add the script `"test": "vitest run"`. `vitest.config.ts` uses the `node` environment, automatic JSX, and maps `@` to `src`.
+Run `npm install`, then `npm install -D vitest@5`. Add the script `"test": "vitest run"`. `vitest.config.mts` uses the `node` environment, automatic JSX, and maps `@` to `src`.
 
 - [ ] **Step 3: Write the failing test**
 
