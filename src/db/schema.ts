@@ -1,4 +1,12 @@
-import { boolean, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  date,
+  numeric,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 
 // The next four tables belong to Better Auth, which decides their columns.
 export const user = pgTable("user", {
@@ -51,3 +59,19 @@ export const verification = pgTable("verification", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
+
+// Tables from here on hold what users save. Each one needs:
+// - onDelete "restrict", so deleting a user can never silently delete their data
+// - a line in moveGuestData, so guests keep it when they get an account
+
+export const weights = pgTable(
+  "weights",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    date: date({ mode: "string" }).notNull(), // the user's own calendar day
+    pounds: numeric({ precision: 5, scale: 1, mode: "number" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.date] })],
+);

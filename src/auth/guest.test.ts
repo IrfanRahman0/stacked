@@ -1,0 +1,131 @@
+import { eq, sql } from "drizzle-orm";
+import { beforeEach, expect, test, vi } from "vitest";
+import { user, weights } from "@/db/schema";
+import { testDb } from "@/db/test-db";
+import { listWeights, saveWeight } from "@/weights/weights";
+import { createAuth } from "./auth";
+import { ada, type Auth, cookieFrom, post, sessionFor } from "./test-helpers";
+
+const getTestDb = testDb();
+let auth: Auth;
+
+beforeEach(() => {
+  auth = createAuth(getTestDb());
+});
+
+async function signIn(path: string, body = {}, cookie = "") {
+  const res = await post(auth, path, { body, cookie });
+  expect(res.status).toBe(200);
+  const newCookie = cookieFrom(res);
+  const id = (await sessionFor(auth, newCookie))!.user.id;
+  return { cookie: newCookie, id };
+}
+const newGuest = () => signIn("/sign-in/anonymous");
+const day1 = { date: "2026-12-01", pounds: 180 };
+const day2 = { date: "2026-12-02", pounds: 175 };
+
+test("signing up moves a guest's weights into the account", async () => {
+  const db = getTestDb();
+  const guest = await newGuest();
+  await saveWeight(db, guest.id, day1);
+
+  const account = await signIn("/sign-up/email", ada, guest.cookie);
+
+  expect(await listWeights(db, account.id)).toEqual([day1]);
+  expect(await db.select().from(user).where(eq(user.id, guest.id))).toEqual([]);
+});
+
+test("logging in adds a guest's weights to the account", async () => {
+  const db = getTestDb();
+  const { id } = await signIn("/sign-up/email", ada);
+  await saveWeight(db, id, day1);
+  const guest = await newGuest();
+  await saveWeight(db, guest.id, day2);
+
+  await signIn("/sign-in/email", ada, guest.cookie);
+
+  expect(await listWeights(db, id)).toEqual([day2, day1]);
+});
+
+test("the account's number wins when both have the same day", async () => {
+  const db = getTestDb();
+  const { id } = await signIn("/sign-up/email", ada);
+  await saveWeight(db, id, day1);
+  const guest = await newGuest();
+  await saveWeight(db, guest.id, { ...day1, pounds: 175 });
+
+  await signIn("/sign-in/email", ada, guest.cookie);
+
+  expect(await db.select().from(weights)).toEqual([{ userId: id, ...day1 }]);
+});
+
+test("a wrong password leaves the guest's data alone", async () => {
+  const db = getTestDb();
+  await signIn("/sign-up/email", ada);
+  const guest = await newGuest();
+  await saveWeight(db, guest.id, day1);
+
+  const res = await post(auth, "/sign-in/email", {
+    body: { ...ada, password: "wrong-password" },
+    cookie: guest.cookie,
+  });
+
+  expect(res.status).toBe(401);
+  expect(await listWeights(db, guest.id)).toEqual([day1]);
+});
+
+test("if the move fails halfway, the guest keeps everything and can retry", async () => {
+  const db = getTestDb();
+  const { id } = await signIn("/sign-up/email", ada);
+  await saveWeight(db, id, day1);
+  const guest = await newGuest();
+  await saveWeight(db, guest.id, day1);
+  await saveWeight(db, guest.id, day2);
+  // day2 moves, then clearing the duplicate day1 fails
+  await db.execute(sql`create function fail() returns trigger language plpgsql
+    as $$ begin raise exception 'broken on purpose'; end $$`);
+  await db.execute(sql`create trigger broken before delete on weights
+    for each row execute function fail()`);
+  const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+
+  const res = await post(auth, "/sign-in/email", {
+    body: ada,
+    cookie: guest.cookie,
+  });
+  logged.mockRestore();
+  await db.execute(sql`drop function fail cascade`);
+
+  expect(res.status).toBe(500);
+  expect(res.headers.getSetCookie()).toEqual([]);
+  expect(await listWeights(db, guest.id)).toEqual([day2, day1]);
+  expect((await sessionFor(auth, guest.cookie))?.user.id).toBe(guest.id);
+
+  await signIn("/sign-in/email", ada, guest.cookie);
+  expect(await listWeights(db, id)).toEqual([day2, day1]);
+});
+
+test("every table that belongs to a user is covered by the move", async () => {
+  const db = getTestDb();
+  // Adding a table for user data? Add a row for it here and move it in moveGuestData.
+  const addRow: Record<string, (userId: string) => Promise<unknown>> = {
+    weights: (userId) => saveWeight(db, userId, day1),
+  };
+
+  const { rows } = await db.execute<{ name: string }>(sql`
+    select conrelid::regclass::text as name from pg_constraint
+    where contype = 'f' and confrelid = '"user"'::regclass`);
+  const tables = rows
+    .map((row) => row.name)
+    .filter((name) => !["session", "account"].includes(name));
+  expect(Object.keys(addRow).sort()).toEqual(tables.sort());
+
+  const guest = await newGuest();
+  for (const add of Object.values(addRow)) await add(guest.id);
+  const account = await signIn("/sign-up/email", ada, guest.cookie);
+  for (const table of tables) {
+    const moved = await db.execute(
+      sql`select 1 from ${sql.identifier(table)} where user_id = ${account.id}`,
+    );
+    expect(moved.rows, table).toHaveLength(1);
+  }
+});

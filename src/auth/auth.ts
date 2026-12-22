@@ -1,8 +1,10 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { anonymous } from "better-auth/plugins";
 import { type Db, getDb } from "@/db/client";
 import * as schema from "@/db/schema";
+import { moveGuestData } from "./move-guest-data";
 
 const NINETY_DAYS = 60 * 60 * 24 * 90;
 
@@ -17,7 +19,15 @@ export function createAuth(db: Db) {
     // Otherwise the library skips this check in tests, hiding any mistake.
     advanced: { disableOriginCheck: false },
     telemetry: { enabled: false },
-    plugins: [nextCookies()], // must stay last
+    plugins: [
+      anonymous({
+        // Better Auth deletes the guest right after this. If it throws, the
+        // login is refused and the guest is kept, so never catch errors here.
+        onLinkAccount: ({ anonymousUser, newUser }) =>
+          moveGuestData(db, anonymousUser.user.id, newUser.user.id),
+      }),
+      nextCookies(), // must stay last
+    ],
   });
 }
 
