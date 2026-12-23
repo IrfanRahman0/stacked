@@ -202,6 +202,15 @@
 [data-style="black"] [data-tone="weight"] {
   transition-duration: 1.2s;
 }
+/* Ember's lunch color is also this section's background. */
+[data-style="ember"] .history {
+  --lunch: #001427;
+}
+/* Pale shapes on a pale page need an edge. */
+[data-style="white"] .days path {
+  stroke: #161616;
+  stroke-width: 2;
+}
 /* White food on a white page needs an edge. */
 [data-style="white"] .food-art {
   filter: drop-shadow(0 0 1px #161616b3);

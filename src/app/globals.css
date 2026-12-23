@@ -744,6 +744,56 @@ section > details > summary {
   width: 100%;
 }
 
+/* The last 84 days, and month by month */
+.lede {
+  max-width: 52ch;
+  margin-bottom: 1.5rem;
+  font-size: 1.2rem;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(21, 1fr);
+  gap: 3px;
+  margin-block: 1rem;
+}
+.days .none {
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+}
+.facts {
+  font-size: 1.2rem;
+}
+.ranking,
+.months {
+  max-width: 44rem;
+}
+section > h3 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.ranking li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.6rem;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.ranking b {
+  flex: none;
+}
+.months li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 3.5rem;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.4rem;
+}
+.months b {
+  text-align: right;
+}
+
 @media (max-width: 760px) {
   .results form {
     grid-template-columns: 6rem minmax(0, 1fr);
@@ -786,6 +836,9 @@ section > details > summary {
   }
   .add-food {
     justify-self: start;
+  }
+  .days {
+    grid-template-columns: repeat(12, 1fr);
   }
   .pick {
     padding: 1.25rem;

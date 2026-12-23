@@ -8,6 +8,7 @@ import { saveGoals } from "@/goals/goals";
 import { addWater } from "@/water/water";
 import { DayLog } from "./day-log";
 import { addEntry, type NewEntry } from "./entries";
+import { HistorySections } from "./history-sections";
 import { SearchResults } from "./search-results";
 import { searchFoods } from "./usda";
 
@@ -179,4 +180,22 @@ test("says when USDA is unavailable", async () => {
   expect(await results("egg")).toContain(
     "Food search isn&#x27;t available right now. Your log still works.",
   );
+});
+
+test("the history says what is needed, then shows all four parts", async () => {
+  const html = async () =>
+    renderToStaticMarkup(await HistorySections({ date }));
+  expect(await html()).toContain("Add a food to start your history.");
+  await logIn();
+  expect(await html()).toContain("Add a food to start your history.");
+  await eat(1500);
+  await eat(300, { meal: "lunch" });
+  await eat(600, { date: "2026-11-30" });
+  const shown = await html();
+  expect(shown.match(/class="none"/g)).toHaveLength(82);
+  expect(shown).toContain("Tuesday, December 1: 1,800 calories");
+  expect(text(shown)).toContain("Logged 2 of 84 days");
+  expect(text(shown)).toContain("Streak 2 days");
+  expect(text(shown)).toMatch(/Banana, raw 3 times/);
+  expect(text(shown)).toMatch(/November 600 December 1,800/);
 });

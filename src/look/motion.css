@@ -35,6 +35,9 @@
     &[data-move="rise"] .goal-line {
       animation: wipe 0.8s 0.55s ease-out backwards;
     }
+    &[data-move="spin"] > * {
+      animation: spin-in 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+    }
     &[data-move="draw"] polyline {
       stroke-dasharray: 1;
       animation: draw 1.4s ease-out;
@@ -118,6 +121,11 @@
   }
   to {
     clip-path: inset(0);
+  }
+}
+@keyframes spin-in {
+  from {
+    transform: rotate(-90deg) scale(0);
   }
 }
 @keyframes draw {

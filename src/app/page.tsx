@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { isCalendarDate } from "@/dates";
 import { DayLog } from "@/food/day-log";
+import { HistorySections } from "@/food/history-sections";
 import { OpenToday } from "@/food/open-today";
 import { Motion } from "@/look/motion";
 import { Tones } from "@/look/tones";
@@ -23,6 +24,7 @@ async function Day({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
     <>
       <DayLog date={date} />
       <WeightSection date={date} />
+      <HistorySections date={date} />
       <Tones />
       <Motion />
     </>

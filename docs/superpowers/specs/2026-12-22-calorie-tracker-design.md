@@ -111,7 +111,7 @@ Set and change the daily calories, water and goal weight, and see progress towar
 - Your real calorie burn: worked out from logged food and weight change over a few weeks.
 - Flexible week: after a high day, show how the week still adds up, never suggesting an unsafely low day.
 - Day art: each logged day makes its own small pattern of shapes, building a poster over the year.
-  - Proposed, not confirmed: one shape per day, colored by the meal with the most calories; an empty square is a day not logged. The section needs that explanation and a color key on the page.
+  - Built in step 7 for the last 84 days: one shape per day, colored by the meal with the most calories; an empty square is a day not logged. The section needs that explanation and a color key on the page.
 - Type a meal: "2 eggs and a banana" finds both foods, to check before saving.
 
 ### Water (asked for 2026-12-22)
@@ -188,7 +188,7 @@ Your PC has Node, npm, Git and VS Code. It does not have Docker or PostgreSQL.
 | Four styles with a switch; animations on every scroll | 4 |
 | Custom foods and meals | 5, built |
 | Repeat meals: log again, copy a day | 6, built |
-| More detail further down: last 84 days, streak, most eaten, monthly averages | 7 |
+| More detail further down: last 84 days, streak, most eaten, monthly averages | 7, built |
 | What still fits, flexible week, type a meal, real calorie burn | 8 |
 | Online and installable on a phone, only when they say so | 9 |
 
