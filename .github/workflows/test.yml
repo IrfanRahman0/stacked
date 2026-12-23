@@ -20,3 +20,29 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run test:browser
+
+  # The same tests on the kind of database the online site uses.
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: only-for-tests
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 2s --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgres://postgres:only-for-tests@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: DATABASE_URL=$TEST_DATABASE_URL npm run db:migrate
+      # One file at a time, because they all empty the same database.
+      - run: npx vitest run --no-file-parallelism
