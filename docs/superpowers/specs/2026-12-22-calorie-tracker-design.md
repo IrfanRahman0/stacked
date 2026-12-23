@@ -74,7 +74,8 @@ Example: 14,000 a week is 2,000 a day. Monday is on target and Tuesday is 300 ov
 ### Look (ideas from 2026-12-22, not final)
 - Example they like: loopsii.com. Light grey page, thin black lines, large bold headings, and a grid of flat shapes (circles, arches, triangles, leaves) in light blue, sage, lime, coral and soft orange. Take the feel, not their logo or exact artwork.
 - Adding a meal starts by clicking a bold colored shape, like the coral circle in the example.
-- Scrolling down the page brings up more data.
+- The daily, weekly and water bars are on the front page, at the top.
+- Scrolling down brings up more and more detailed progress data, one full-width section at a time. Example they like for this: chandebootcamp.com (huge headings, sections that switch between dark and light, content appearing as you scroll).
 
 ### Progress bars (asked for 2026-12-22)
 - A daily bar showing calories against the day's target, with protein, fat and carbs in grams under it.
