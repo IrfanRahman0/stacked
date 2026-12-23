@@ -65,6 +65,31 @@ export async function addEntry(db: Db, userId: string, entry: NewEntry) {
   await db.insert(foodEntries).values({ ...entry, userId });
 }
 
+/** Adds one day's foods to another day, and says how many. Replaces nothing. */
+export async function copyEntries(
+  db: Db,
+  userId: string,
+  from: string,
+  to: string,
+  meal?: Meal,
+) {
+  const entries = (await listEntries(db, userId, from)).filter(
+    (entry) => !meal || entry.meal === meal,
+  );
+  if (entries.length === 0) return 0;
+  const now = Date.now();
+  await db.insert(foodEntries).values(
+    entries.map((entry, index) => ({
+      ...entry,
+      id: undefined, // each copy gets its own
+      userId,
+      date: to,
+      createdAt: new Date(now + index), // the day is shown in this order
+    })),
+  );
+  return entries.length;
+}
+
 export function listEntries(
   db: Db,
   userId: string,

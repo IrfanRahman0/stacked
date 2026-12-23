@@ -4,6 +4,7 @@ import { testDb } from "@/db/test-db";
 import {
   addEntry,
   changeQuantity,
+  copyEntries,
   deleteEntry,
   listEntries,
   listWeek,
@@ -154,4 +155,24 @@ test("the week always has seven days and skips other people's food", async () =>
     { date: "2026-12-26", calories: 0 },
     { date: "2026-12-27", calories: 200 },
   ]);
+});
+
+test("copying adds to the other day, in order, and replaces nothing", async () => {
+  const db = getTestDb();
+  const today = "2026-12-05";
+  await addEntry(db, "u1", { ...egg, date: today });
+  const names = ["Oats", "Milk", "Tea", "Jam", "Toast"];
+  for (const name of names) await addEntry(db, "u1", { ...banana, name });
+  await addEntry(db, "u1", { ...egg, meal: "lunch" });
+  await addEntry(db, "u2", { ...banana, name: "Not mine" });
+
+  expect(await copyEntries(db, "u1", day, today, "breakfast")).toBe(5);
+  const copied = await list("u1", today);
+  expect(copied.map((entry) => entry.name)).toEqual(["Egg", ...names]);
+  expect(copied[1]).toMatchObject({ ...banana, name: "Oats", date: today });
+
+  expect(await copyEntries(db, "u1", day, today)).toBe(6);
+  expect(await list("u1", today)).toHaveLength(12);
+  expect(await list("u1", day)).toHaveLength(6);
+  expect(await copyEntries(db, "u1", "2026-11-01", today)).toBe(0);
 });

@@ -8,8 +8,9 @@ A calorie and macro tracker that draws your day as a food: every meal adds a lay
 - Four color styles, each checked by a test for readable contrast.
 - Animations that play on every scroll, and stop for people who ask their device for less motion.
 - Your own foods, and whole meals saved from the log, ready to add again.
+- Log a past meal or a whole past day again with one press.
 
-In progress: repeat meals and longer history.
+In progress: longer history.
 
 Built with Next.js, TypeScript, PostgreSQL, Drizzle and Better Auth.
 

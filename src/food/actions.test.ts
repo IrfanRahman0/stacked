@@ -9,6 +9,7 @@ import {
   changeQuantityAction,
   deleteCustomFoodAction,
   deleteEntryAction,
+  logAgainAction,
   saveCustomFoodAction,
   saveMealAction,
 } from "./actions";
@@ -173,4 +174,34 @@ test("a meal that can't be saved says why", async () => {
     error: "Log some food first.",
   });
   expect(await saved()).toEqual([]);
+});
+
+test("logs a past meal, or the whole day, again", async () => {
+  await addEntryAction(banana);
+  await addEntryAction({ ...banana, meal: "lunch" });
+  const today = "2026-12-05";
+  expect(await logAgainAction(banana.date, today, "lunch")).toEqual({});
+  expect(await all()).toHaveLength(3);
+  expect(await logAgainAction(banana.date, today)).toEqual({});
+  const copies = (await all()).filter((entry) => entry.date === today);
+  expect(copies.map((entry) => entry.meal).sort()).toEqual([
+    "breakfast",
+    "lunch",
+    "lunch",
+  ]);
+});
+
+test("logging again needs real days, a real meal and some food", async () => {
+  await addEntryAction(banana);
+  const nothing = { error: "There is no food here to log again." };
+  for (const [from, to, meal] of [
+    ["2026-11-01", "2026-12-05"],
+    [banana.date, "someday"],
+    [banana.date, banana.date],
+    [banana.date, "2026-12-05", "brunch"],
+  ])
+    expect(await logAgainAction(from, to, meal)).toEqual(nothing);
+  vi.mocked(getCurrentUser).mockResolvedValue(null);
+  expect(await logAgainAction(banana.date, "2026-12-05")).toEqual(nothing);
+  expect(await all()).toHaveLength(1);
 });

@@ -11,6 +11,7 @@ import { AddRing } from "./add-ring";
 import { type Entry, listEntries, listWeek, meals, total } from "./entries";
 import { EntryRow } from "./entry-row";
 import { FocusDay } from "./focus-day";
+import { LogAgain } from "./log-again";
 import { MealIcon } from "./meal-icon";
 import { FoodMotion } from "./pictures/food-motion";
 import { FoodPicker } from "./pictures/food-picker";
@@ -82,7 +83,7 @@ export async function DayLog({ date }: { date: string }) {
             calories.
           </p>
         </div>
-        <FocusDay />
+        <FocusDay key={date} />
 
         <FoodMotion key={date} picture={picture} left={left}>
           <div>
@@ -181,6 +182,9 @@ export async function DayLog({ date }: { date: string }) {
                   >
                     Add food to {meal}
                   </Link>
+                  {inMeal(meal).length > 0 && (
+                    <LogAgain key={date} date={date} meal={meal} />
+                  )}
                   {inMeal(meal).length > 1 && (
                     <SaveMeal
                       // Starts over when the foods it would save change.
@@ -195,6 +199,11 @@ export async function DayLog({ date }: { date: string }) {
               </div>
             </div>
           ))}
+          {entries.length > 0 && (
+            <div>
+              <LogAgain key={date} date={date} />
+            </div>
+          )}
         </div>
       </section>
 

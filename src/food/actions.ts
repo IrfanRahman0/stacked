@@ -13,7 +13,9 @@ import {
 import {
   addEntry,
   changeQuantity,
+  copyEntries,
   deleteEntry,
+  isMeal,
   isShortText,
   listEntries,
   parseEntry,
@@ -113,4 +115,26 @@ export async function saveMealAction(
   if (!food) return { error: "This meal's numbers can't be saved." };
   await saveCustomFood(await getDb(), user.id, food);
   return {};
+}
+
+/** Adds a past meal, or the whole day without one, to another day. */
+export async function logAgainAction(
+  from: string,
+  to: string,
+  meal?: string,
+): Result {
+  const user = await getCurrentUser();
+  const usable =
+    isCalendarDate(from) &&
+    isCalendarDate(to) &&
+    from !== to &&
+    (meal === undefined || isMeal(meal));
+  // No refresh() here: the button opens the other day.
+  if (
+    user &&
+    usable &&
+    (await copyEntries(await getDb(), user.id, from, to, meal))
+  )
+    return {};
+  return { error: "There is no food here to log again." };
 }

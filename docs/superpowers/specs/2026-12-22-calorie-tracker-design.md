@@ -57,8 +57,8 @@ Every page and every data request works only on the current user's own data, gue
 - Editing or deleting one never changes days already logged.
 
 ### Repeat meals
-- "Log again" on any past meal adds it to today.
-- "Copy day" adds every entry from a past day to a chosen day. It adds to that day and never replaces what is there.
+- "Log again today" on any past meal adds its foods to today.
+- "Copy this day to today" adds every food from a past day to today. It adds to today and never replaces what is there. Copying to any other day was dropped on 2026-12-22, to keep it to one press.
 
 ### Weekly goals
 You set a weekly calorie target. Protein, carbs and fat targets are optional and work the same way. The week starts on Monday **(proposed)**.
@@ -186,7 +186,7 @@ Your PC has Node, npm, Git and VS Code. It does not have Docker or PostgreSQL.
 | Food pictures they can change, meal pictures, clickable Add food | 4 |
 | Four styles with a switch; animations on every scroll | 4 |
 | Custom foods and meals | 5, built |
-| Repeat meals: log again, copy a day | 6 |
+| Repeat meals: log again, copy a day | 6, built |
 | More detail further down: last 84 days, streak, most eaten, monthly averages | 7 |
 | What still fits, flexible week, type a meal, real calorie burn | 8 |
 | Online and installable on a phone, only when they say so | 9 |
