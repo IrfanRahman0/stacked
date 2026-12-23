@@ -101,7 +101,15 @@ export async function saveMealAction(
       : [];
   if (!user || entries.length === 0) return { error: "Log some food first." };
   if (!isShortText(name)) return { error: "Give the meal a name." };
-  const food = parseCustomFood({ name, serving: "1 meal", ...total(entries) });
+  const oneDecimal = Object.entries(total(entries)).map(([part, value]) => [
+    part,
+    Math.round(value * 10) / 10,
+  ]);
+  const food = parseCustomFood({
+    name,
+    serving: "1 meal",
+    ...Object.fromEntries(oneDecimal),
+  });
   if (!food) return { error: "This meal's numbers can't be saved." };
   await saveCustomFood(await getDb(), user.id, food);
   return {};

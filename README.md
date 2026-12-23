@@ -7,7 +7,6 @@ A calorie and macro tracker that draws your day as a food: every meal adds a lay
 - Daily, weekly and water bars, goals, a pie of protein, carbs and fat, and a weight line.
 - Four color styles, each checked by a test for readable contrast.
 - Animations that play on every scroll, and stop for people who ask their device for less motion.
-
 - Your own foods, and whole meals saved from the log, ready to add again.
 
 In progress: repeat meals and longer history.

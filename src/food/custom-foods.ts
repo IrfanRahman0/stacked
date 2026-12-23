@@ -72,10 +72,16 @@ export async function listCustomFoods(
     .from(customFoods)
     .where(eq(customFoods.userId, userId))
     .orderBy(desc(customFoods.createdAt), desc(customFoods.id));
-  const words = simplify(query).split(" ");
+  const typed = query.trim().toLowerCase();
+  if (!typed) return foods;
+  const words = simplify(typed).split(" ").filter(Boolean);
   return foods.filter(({ name }) => {
+    if (name.toLowerCase().includes(typed)) return true;
     const inName = simplify(name).split(" ");
-    return words.every((word) => inName.some((part) => part.startsWith(word)));
+    return (
+      words.length > 0 &&
+      words.every((word) => inName.some((part) => part.startsWith(word)))
+    );
   });
 }
 

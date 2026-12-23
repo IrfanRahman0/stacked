@@ -70,6 +70,13 @@ test("lists the newest first, and finds every word in any form", async () => {
   expect(await names("rice bowl")).toEqual(["Chicken rice bowl"]);
   expect(await names("ric")).toEqual(["Chicken rice bowl", "Rice"]);
   expect(await names("soup")).toEqual([]);
+  expect(await names("!!!")).toEqual([]);
+});
+
+test("finds part of a word as it is written", async () => {
+  for (const name of ["Mayo", "米饭"]) await save({ ...rice, name });
+  expect(await names("may")).toEqual(["Mayo"]);
+  expect(await names("饭")).toEqual(["米饭"]);
 });
 
 test("nobody can see, change or delete someone else's food", async () => {

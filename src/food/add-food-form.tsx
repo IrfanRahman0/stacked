@@ -38,7 +38,11 @@ export function AddFoodForm(props: {
         ...serving.nutrition,
       }).catch(couldNotSave);
       if (result.error) setError(result.error);
-      else router.push(`/?date=${date}#day`);
+      else {
+        // Next keeps this page, so the next meal would start with this amount.
+        setQuantity(usualQuantity(serving));
+        router.push(`/?date=${date}#day`);
+      }
     });
   }
 

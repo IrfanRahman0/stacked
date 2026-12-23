@@ -147,6 +147,17 @@ test("saves a logged meal as one food, with only that meal's foods", async () =>
   ]);
 });
 
+test("a saved meal's numbers have no long tails", async () => {
+  await addEntryAction({
+    ...banana,
+    quantity: 3,
+    protein: 1.1,
+    calories: 33.33,
+  });
+  await saveMealAction(banana.date, "breakfast", "Usual");
+  expect(await saved()).toMatchObject([{ protein: 3.3, calories: 100 }]);
+});
+
 test("a meal that can't be saved says why", async () => {
   expect(await saveMealAction(banana.date, "breakfast", "Usual")).toEqual({
     error: "Log some food first.",

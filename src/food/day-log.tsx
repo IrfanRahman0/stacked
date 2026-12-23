@@ -57,6 +57,8 @@ export async function DayLog({ date }: { date: string }) {
   const goal = goals.calories;
   const weekGoal = goal * 7;
   const left = Math.round(goal - calories);
+  const inMeal = (meal: string) =>
+    entries.filter((entry) => entry.meal === meal);
   const weekCalories = week.reduce((sum, day) => sum + day.calories, 0);
   const weekLeft = Math.round(weekGoal - weekCalories);
 
@@ -168,11 +170,9 @@ export async function DayLog({ date }: { date: string }) {
                   <span data-count>{whole(caloriesIn(entries, meal))}</span>
                 </h3>
                 <ul>
-                  {entries
-                    .filter((entry) => entry.meal === meal)
-                    .map((entry) => (
-                      <EntryRow key={entry.id} entry={entry} />
-                    ))}
+                  {inMeal(meal).map((entry) => (
+                    <EntryRow key={entry.id} entry={entry} />
+                  ))}
                 </ul>
                 <div className="buttons">
                   <Link
@@ -181,8 +181,16 @@ export async function DayLog({ date }: { date: string }) {
                   >
                     Add food to {meal}
                   </Link>
-                  {entries.filter((entry) => entry.meal === meal).length >
-                    1 && <SaveMeal date={date} meal={meal} />}
+                  {inMeal(meal).length > 1 && (
+                    <SaveMeal
+                      // Starts over when the foods it would save change.
+                      key={inMeal(meal)
+                        .map(({ id, quantity }) => id + quantity)
+                        .join()}
+                      date={date}
+                      meal={meal}
+                    />
+                  )}
                 </div>
               </div>
             </div>

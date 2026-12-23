@@ -97,3 +97,35 @@ for (const [size, width] of [
     await expect(page.getByRole("button", { name: "Add Soup" })).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+test("the next meal starts fresh after adding a food or saving a meal", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await addTo(page, "lunch");
+  const own = page.locator("#own-foods");
+  await own.getByText("Add your own food").click();
+  await own.getByLabel("Name").fill("Soup");
+  await own.getByLabel("Calories").fill("90");
+  await own.getByRole("button", { name: "Save food" }).click();
+  const amount = page.getByRole("spinbutton", { name: "Amount of Soup" });
+  const add = page.getByRole("button", { name: "Add Soup" });
+  await amount.fill("2");
+  await add.click();
+  await expect(day(page)).toHaveText("1,820 calories left");
+  await addTo(page, "lunch");
+  await expect(amount).toHaveValue("1");
+  await add.click();
+  await expect(day(page)).toHaveText("1,730 calories left");
+
+  // "Saved" is about the foods that were there, not ones added later
+  await page.getByLabel("Save as a meal: lunch").click();
+  await page.getByLabel("Name for this lunch").fill("Usual");
+  await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  const saved = page.getByText("Saved. Find it under Add food.");
+  await expect(saved).toBeVisible();
+  await addTo(page, "lunch");
+  await add.click();
+  await expect(day(page)).toHaveText("1,640 calories left");
+  await expect(saved).toBeHidden();
+});
