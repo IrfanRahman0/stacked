@@ -16,6 +16,8 @@ const headings = Sofia_Sans_Extra_Condensed({
 export const metadata: Metadata = {
   title: "Stacked",
   description: "A calorie tracker that stacks your day into a burger",
+  icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
+  appleWebApp: { title: "Stacked", statusBarStyle: "black" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

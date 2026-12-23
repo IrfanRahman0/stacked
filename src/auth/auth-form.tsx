@@ -4,9 +4,20 @@ import { type FormEvent, useState } from "react";
 import { authClient, reloadHome } from "./client";
 import { errorMessage } from "./error-message";
 
-export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+/** `failed` is the reason Google sent someone back without logging in. */
+export function AuthForm({
+  mode,
+  google,
+  failed,
+}: {
+  mode: "login" | "signup";
+  google: boolean;
+  failed?: string;
+}) {
   const signingUp = mode === "signup";
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    failed ? errorMessage({ code: failed }) : "",
+  );
   const [pending, setPending] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -32,6 +43,21 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     } catch {
       setError("Can't reach the site. Check your connection, then try again.");
     }
+    setPending(false);
+  }
+
+  async function continueWithGoogle() {
+    setPending(true);
+    setError("");
+    const { error } = await authClient.signIn
+      .social({
+        provider: "google",
+        callbackURL: "/",
+        errorCallbackURL: "/login",
+      })
+      .catch(() => ({ error: {} }));
+    if (!error) return; // the browser is on its way to Google
+    setError(errorMessage(error));
     setPending(false);
   }
 
@@ -72,12 +98,22 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       {signingUp && (
         <p>
           There&apos;s no password reset yet, so keep your password somewhere
-          safe.
+          safe{google && ", or continue with Google"}.
         </p>
       )}
       <button className="bubble" disabled={pending}>
         {pending ? "Please wait…" : signingUp ? "Sign up" : "Log in"}
       </button>
+      {google && (
+        <button
+          type="button"
+          className="button"
+          disabled={pending}
+          onClick={continueWithGoogle}
+        >
+          Continue with Google
+        </button>
+      )}
       <p role="alert">{error}</p>
     </form>
   );

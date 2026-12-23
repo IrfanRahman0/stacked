@@ -6,6 +6,9 @@ const messages: Record<string, string> = {
   // Login and sign-up report a bad email differently. The form always sends
   // text for the other fields, so a bad email is all this can mean.
   INVALID_EMAIL: "Enter a valid email address.",
+  account_not_linked:
+    "You already have an account with this email. Log in with your password.",
+  access_denied: "You stopped before Google was done. Nothing changed.",
   VALIDATION_ERROR: "Enter a valid email address.",
 };
 

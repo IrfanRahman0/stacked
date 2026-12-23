@@ -51,6 +51,12 @@ To change a table, edit `src/db/schema.ts`, run `npm run db:generate`, and resta
 
 Never run two copies of the app at once. They would share the database folder and could corrupt it.
 
+## Online
+
+With `DATABASE_URL` set, the site uses that PostgreSQL database instead of PGlite. Vercel runs `npm run db:migrate` before each release (see `vercel.json`), so the site itself never changes the online tables. It needs `DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` and `USDA_API_KEY`; the two `GOOGLE_` values in `.env.example` are optional.
+
+Logins, food searches and new guests are limited per network address (`src/auth/auth.ts` and `src/limits.ts`). `src/safe-log.ts` keeps what people enter out of the error logs.
+
 ## Change the look
 
 Every color is in `src/look/styles.css`. How things move is in `src/look/motion.css`. The food drawings are in `src/food/pictures/`.

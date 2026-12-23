@@ -2,18 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuthForm } from "@/auth/auth-form";
+import { googleLogin } from "@/auth/google";
 import { SkipIfLoggedIn } from "@/auth/skip-if-logged-in";
 
 export const metadata: Metadata = { title: "Log in | Stacked" };
 
-export default function LoginPage() {
+export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main className="plain">
       <Suspense>
         <SkipIfLoggedIn />
       </Suspense>
       <h1>Log in</h1>
-      <AuthForm mode="login" />
+      <Suspense>
+        <LoginForm searchParams={searchParams} />
+      </Suspense>
       <p>
         No account?{" "}
         <Link href="/signup" className="button">
@@ -24,5 +27,18 @@ export default function LoginPage() {
         Back to the tracker
       </Link>
     </main>
+  );
+}
+
+async function LoginForm({
+  searchParams,
+}: Pick<PageProps<"/login">, "searchParams">) {
+  const { error } = await searchParams;
+  return (
+    <AuthForm
+      mode="login"
+      google={!!googleLogin()}
+      failed={typeof error === "string" ? error : undefined}
+    />
   );
 }

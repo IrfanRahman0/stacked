@@ -25,6 +25,7 @@
 - **No password reset by email yet.** Sending email to anyone needs an email service and most likely a domain of our own. **Cost:** someone who forgets an email password cannot get back in. The sign-up form says so and points to Google. Add it if a domain is bought.
 - **A Google login never joins an existing password account by itself.** Better Auth's default. Otherwise someone could register another person's email first and wait for them.
 - **Limits are per network address and stored in the database,** because Vercel runs several copies of the site that share no memory. The address comes from `x-forwarded-for`, which Vercel overwrites, so visitors cannot fake it.
+- **Changed while building:** 30 new guests an hour instead of 10, because a school or phone network can share one address. The phone keeps the page clear of the notch by itself, so no safe-area code. The privacy page holds the delete button.
 - **Left out:** working offline, notifications, a custom domain, clearing out abandoned guests (1 GB holds years of them; revisit at 500 MB), app stores.
 
 ## Review Focus

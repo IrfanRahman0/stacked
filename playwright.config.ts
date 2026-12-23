@@ -34,6 +34,8 @@ export default defineConfig({
         BETTER_AUTH_SECRET: "only-for-tests-only-for-tests-only-for-tests",
         USDA_API_URL: "http://127.0.0.1:3101",
         USDA_API_KEY: "not-a-real-key",
+        GOOGLE_CLIENT_ID: "not-a-real-id",
+        GOOGLE_CLIENT_SECRET: "not-a-real-secret",
       },
     },
   ],

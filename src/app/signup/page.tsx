@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuthForm } from "@/auth/auth-form";
+import { googleLogin } from "@/auth/google";
 import { SkipIfLoggedIn } from "@/auth/skip-if-logged-in";
 
 export const metadata: Metadata = { title: "Sign up | Stacked" };
@@ -14,7 +15,7 @@ export default function SignupPage() {
       </Suspense>
       <h1>Sign up</h1>
       <p>Anything you saved as a guest moves into your account.</p>
-      <AuthForm mode="signup" />
+      <AuthForm mode="signup" google={!!googleLogin()} />
       <p>
         Already have an account?{" "}
         <Link href="/login" className="button">
