@@ -40,7 +40,7 @@ Built with Next.js, React, TypeScript, PostgreSQL, Drizzle and Better Auth. It r
 
 ## How it was made
 
-I came up with the product, chose the features, directed the design and tested it on my own phone. Claude Code, an AI coding assistant, wrote the code under my direction. The plans we worked from are in `docs/superpowers/`.
+I came up with the product, chose the features, directed the design and tested it on my own phone. Claude Code helped with some parts. The plans we worked from are in `docs/superpowers/`.
 
 ## Run it
 
