@@ -22,6 +22,7 @@ Open http://localhost:3000. The site is only reachable from this computer.
 
 ```
 npm test
+npm run test:browser
 npm run lint
 npm run build
 ```

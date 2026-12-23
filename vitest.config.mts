@@ -7,6 +7,7 @@ export default defineConfig({
   },
   // Each database test starts a real PostgreSQL, which can be slow on a busy PC.
   test: {
+    include: ["src/**/*.test.{ts,tsx}"],
     environment: "node",
     testTimeout: 30_000,
     // Lets tests replace Next.js's cookies inside the login library too.

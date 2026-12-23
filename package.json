@@ -8,6 +8,7 @@
     "start": "next start -H 127.0.0.1 -p 3000",
     "lint": "eslint",
     "test": "vitest run",
+    "test:browser": "next build && playwright test",
     "db:generate": "drizzle-kit generate",
     "setup": "node scripts/setup.mjs"
   },
@@ -20,6 +21,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^26.6.12",
     "@types/react": "^19",

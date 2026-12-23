@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { AddFoodForm } from "./add-food-form";
 import type { Meal } from "./entries";
 import { searchFoods } from "./usda";
@@ -8,6 +9,7 @@ export async function SearchResults(props: {
   meal: Meal;
 }) {
   const { query, date, meal } = props;
+  await connection(); // only search for a real visit, never ahead of time
   const result = await searchFoods(query);
   if (!result.ok)
     return (

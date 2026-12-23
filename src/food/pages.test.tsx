@@ -11,6 +11,7 @@ import { searchFoods } from "./usda";
 
 vi.mock("@/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("./usda", () => ({ searchFoods: vi.fn() }));
 vi.mock("@/db/client", async (original) => ({
   ...(await original<typeof import("@/db/client")>()),
