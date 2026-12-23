@@ -76,8 +76,12 @@ From several previews, the user picked a black front page with bright colors, a 
 - One flowing page, not separate screens: more information keeps arriving while scrolling, and the background color shifts smoothly between sections.
 - The big progress picture is a burger that stacks up from the bottom. Each food is a layer, as thick as its calories. Mostly protein is a patty, mostly fat is cheese, the rest is salad. The top bun waits as a dashed outline at the daily goal and drops on when it is reached.
 - The user can pick a different food picture from a "Change food" button. Sandwich, club and skewer are ruled out. Which others to build is still open. This replaces the shape board.
-- Food pictures keep the same colors in every palette and share one level of detail: burger, pizza, ice cream, sushi, corn, boba tea, salad, parfait, cake, pancakes.
-- Palettes the user likes: Black (main) and Neon (charcoal #252a34, cyan #08d9d6, pink #ff2e63, gray #eaeaea). On Black, the last section is pale green #dfe6cf and fades in slowly, not bright lime.
+- Food pictures keep the same colors and outlines in every style and share one level of detail: burger, pizza, ice cream, sushi, corn, boba tea, salad, parfait, cake, pancakes.
+- Styles: Black (default), White, Ember and Midnight gold. Neon is out. White is a preview the user has not confirmed yet. A switch in the top bar changes the style from anywhere on the page, keeps your place, and remembers the choice.
+  - Black: page #161616, light red #ff7b76; last section pale green #dfe6cf, fading in slowly.
+  - White: page #fff, text #161616, light red #ff7b76; the opposite of Black.
+  - Ember: #001427, #708d81, #f4d58d, #bf0603, #8d0801.
+  - Midnight gold: #000814, #001d3d, #003566, #ffc300, #ffd60a, plus two lighter blues to tell meals apart.
 - Each meal has its own picture in its meal color: a fried egg for breakfast, a noodle bowl for lunch, a plate with fork and knife for dinner, an apple for snacks.
 - New food drops in and lands softly, and layers above it slide to make room.
 - Each piece arrives once, in its own simple way: headings rise, meal shapes roll in, the pie sweeps open, bars grow, the weight line draws itself, numbers count up. Nothing moves for people who ask their device for less motion.
