@@ -1,24 +1,80 @@
 @import "tailwindcss";
+@import "../look/styles.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* The page */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 var(--text), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 0.6s,
+    color 0.6s;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+h1,
+h2 {
+  font: 900 clamp(4rem, 12vw, 10.5rem) / 0.8 var(--headings), sans-serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+button {
+  cursor: pointer;
+}
+
+/* Top bar */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  min-height: 56px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1.5rem;
+  padding-inline: clamp(1rem, 3vw, 2.75rem);
+  background: var(--page);
+  transition: background-color 0.6s;
+}
+.styles {
+  display: flex;
+  margin-right: -0.6rem;
+}
+.styles button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.6rem;
+}
+.styles i {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.styles [aria-pressed="true"] {
+  font-weight: 700;
+}
+.styles [aria-pressed="true"] i {
+  box-shadow:
+    0 0 0 2px var(--page),
+    0 0 0 4px var(--ink);
+}
+.styles button:hover span {
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .styles span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

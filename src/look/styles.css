@@ -1,0 +1,213 @@
+/*
+ * Every color on the site. To change a style, change it here.
+ * A section's data-tone changes the whole page's colors while it is in the
+ * middle of the screen.
+ */
+
+/* Foods look the same in every style. */
+:root {
+  --patty: #7f4632;
+  --cheese: #f7c33b;
+  --leaf: #86b94a;
+  --tomato: #e5533d;
+  --cream: #fff3d6;
+  --berry: #8a5aa8;
+  --bun: #e3a457;
+  --scoop: #ff9fb6;
+  --tea: #d9ab7c;
+  --edge: #161616;
+}
+
+/* Black */
+[data-style="black"] {
+  --page: #161616;
+  --panel: #232322;
+  --ink: #f3f2ee;
+  --line: #4b4b48;
+  --track: #343432;
+  --fill: #9db99c;
+  --on-fill: #161616;
+  --accent: #ff7b76;
+  --on-accent: #161616;
+  --breakfast: #f8bd6a;
+  --lunch: #b3def6;
+  --dinner: #9db99c;
+  --on-dinner: #161616;
+  --snacks: #cdee45;
+  --protein: #ff7b76;
+  --on-protein: #161616;
+  --carbs: #cdee45;
+  --fat: #8cc9ee;
+}
+[data-style="black"] [data-tone="share"] {
+  --page: #0d3a2c;
+  --panel: #0d3a2c;
+  --line: #e3efe244;
+  --track: #e3efe222;
+}
+[data-style="black"] [data-tone="week"] {
+  --page: #ff7b76;
+  --panel: #ff7b76;
+  --ink: #161616;
+  --line: #16161655;
+  --track: #16161622;
+  --fill: #161616;
+  --on-fill: #ffffff;
+  --accent: #cdee45;
+}
+[data-style="black"] [data-tone="weight"] {
+  --page: #dfe6cf;
+  --panel: #dfe6cf;
+  --ink: #161616;
+  --line: #16161655;
+  --track: #16161622;
+  --fill: #161616;
+  --on-fill: #ffffff;
+}
+
+/* White */
+[data-style="white"] {
+  --page: #ffffff;
+  --panel: #ffffff;
+  --ink: #161616;
+  --line: #c6c6c2;
+  --track: #e7e7e4;
+  --fill: #9db99c;
+  --on-fill: #161616;
+  --accent: #ff7b76;
+  --on-accent: #161616;
+  --breakfast: #f8bd6a;
+  --lunch: #b3def6;
+  --dinner: #9db99c;
+  --on-dinner: #161616;
+  --snacks: #b9dc2f;
+  --protein: #ff7b76;
+  --on-protein: #161616;
+  --carbs: #b9dc2f;
+  --fat: #8cc9ee;
+}
+[data-style="white"] [data-tone="share"] {
+  --page: #d8ebe0;
+  --panel: #d8ebe0;
+  --line: #0d3a2c44;
+  --track: #0d3a2c1f;
+}
+[data-style="white"] [data-tone="week"] {
+  --page: #ff7b76;
+  --panel: #ff7b76;
+  --line: #16161655;
+  --track: #16161622;
+  --fill: #161616;
+  --on-fill: #ffffff;
+  --accent: #ffffff;
+}
+[data-style="white"] [data-tone="weight"] {
+  --page: #f3f2ee;
+  --panel: #f3f2ee;
+  --fill: #161616;
+  --on-fill: #ffffff;
+}
+
+/* Ember */
+[data-style="ember"] {
+  --page: #001427;
+  --panel: #001427;
+  --ink: #fbf1d9;
+  --line: #2f4857;
+  --track: #132c3f;
+  --fill: #f4d58d;
+  --on-fill: #001427;
+  --accent: #bf0603;
+  --on-accent: #ffffff;
+  --breakfast: #f4d58d;
+  --lunch: #708d81;
+  --dinner: #bf0603;
+  --on-dinner: #ffffff;
+  --snacks: #fbf1d9;
+  --protein: #bf0603;
+  --on-protein: #ffffff;
+  --carbs: #f4d58d;
+  --fat: #708d81;
+}
+[data-style="ember"] [data-tone="share"] {
+  --page: #708d81;
+  --panel: #708d81;
+  --ink: #001427;
+  --line: #00142755;
+  --track: #00142726;
+  --fat: #fbf1d9;
+}
+[data-style="ember"] [data-tone="week"] {
+  --page: #f4d58d;
+  --panel: #f4d58d;
+  --ink: #001427;
+  --line: #00142744;
+  --track: #00142722;
+  --fill: #001427;
+  --on-fill: #fbf1d9;
+}
+[data-style="ember"] [data-tone="weight"] {
+  --page: #8d0801;
+  --panel: #8d0801;
+  --line: #fbf1d977;
+  --track: #fbf1d933;
+  --accent: #f4d58d;
+  --on-accent: #001427;
+}
+
+/* Midnight gold */
+[data-style="midnight"] {
+  --page: #000814;
+  --panel: #001d3d;
+  --ink: #f3f6fb;
+  --line: #1f4a78;
+  --track: #0d2a4d;
+  --fill: #ffd60a;
+  --on-fill: #000814;
+  --accent: #ffc300;
+  --on-accent: #161616;
+  --breakfast: #ffc300;
+  --lunch: #4c8fd0;
+  --dinner: #a9c4e2;
+  --on-dinner: #161616;
+  --snacks: #f3f6fb;
+  --protein: #ffc300;
+  --on-protein: #161616;
+  --carbs: #4c8fd0;
+  --fat: #f3f6fb;
+}
+[data-style="midnight"] [data-tone="share"] {
+  --page: #003566;
+  --panel: #003566;
+  --line: #ffffff44;
+  --track: #ffffff26;
+}
+[data-style="midnight"] [data-tone="week"] {
+  --page: #ffc300;
+  --panel: #ffc300;
+  --ink: #000814;
+  --line: #00081455;
+  --track: #00081422;
+  --fill: #001d3d;
+  --on-fill: #ffffff;
+  --accent: #ffffff;
+}
+[data-style="midnight"] [data-tone="weight"] {
+  --page: #001d3d;
+  --panel: #001d3d;
+  --line: #ffffff44;
+}
+
+/* Keeps the end of Black gentle, so it doesn't flash. */
+[data-style="black"] [data-tone="weight"] {
+  transition-duration: 1.2s;
+}
+/* White food on a white page needs an edge. */
+[data-style="white"] .food-art {
+  filter: drop-shadow(0 0 1px #161616b3);
+}
+[data-style="white"] .white-part {
+  fill: #ffffff;
+  stroke: #161616;
+  stroke-width: 4;
+}
