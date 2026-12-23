@@ -71,7 +71,10 @@ Rules, all **(proposed)**:
 
 Example: 14,000 a week is 2,000 a day. Monday is on target and Tuesday is 300 over. The other five days become 1,940 each.
 
-### Look (ideas from 2026-12-22, not final)
+### Look (direction chosen 2026-12-22)
+From three previews, the user picked the shape board for the front page, huge condensed headings and dark green pages further down, and pages that slide over each other while scrolling. Animation stays minimal: shapes pop in once, each chart draws itself once when reached, and nothing moves for people who ask their device for less motion.
+
+Ideas behind it:
 - Example they like: loopsii.com. Light grey page, thin black lines, large bold headings, and a grid of flat shapes (circles, arches, triangles, leaves) in light blue, sage, lime, coral and soft orange. Take the feel, not their logo or exact artwork.
 - Adding a meal starts by clicking a bold colored shape, like the coral circle in the example.
 - On loopsii.com the shapes leave the grid as you scroll and form a ring around the coral circle. Idea for adding food: click the coral circle and the meals open around it as shapes.
