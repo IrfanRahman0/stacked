@@ -1,6 +1,14 @@
 # Calorie Tracker
 
-A calorie and macro tracker with weekly goals, repeat meals and custom meals. In progress.
+A calorie and macro tracker that draws your day as a food: every meal adds a layer to a burger, a slice to a pizza, or one of eight others.
+
+- Works without an account. Signing up moves everything a guest saved into the account.
+- Food search from the USDA database, logged to breakfast, lunch, dinner or snacks.
+- Daily, weekly and water bars, goals, a pie of protein, carbs and fat, and a weight line.
+- Four color styles, each checked by a test for readable contrast.
+- Animations that play on every scroll, and stop for people who ask their device for less motion.
+
+In progress: custom foods, repeat meals and longer history.
 
 Built with Next.js, TypeScript, PostgreSQL, Drizzle and Better Auth.
 
@@ -38,3 +46,7 @@ PostgreSQL runs inside the app through PGlite, and its data lives in `.data/`. D
 To change a table, edit `src/db/schema.ts`, run `npm run db:generate`, and restart the app. The change is applied when the database is next used.
 
 Never run two copies of the app at once. They would share the database folder and could corrupt it.
+
+## Change the look
+
+Every color is in `src/look/styles.css`. How things move is in `src/look/motion.css`. The food drawings are in `src/food/pictures/`.

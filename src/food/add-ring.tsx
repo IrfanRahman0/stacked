@@ -31,7 +31,7 @@ export function AddRing({ date }: { date: string }) {
         aria-label="Add food"
         onClick={(event) => event.target === event.currentTarget && close()}
       >
-        <div className="ring">
+        <div className="meal-ring">
           {(Object.keys(mealIcons) as Meal[]).map((meal) => (
             <Link
               key={meal}

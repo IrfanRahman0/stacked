@@ -168,8 +168,11 @@ main select {
   margin-bottom: 0.25rem;
   font-weight: 600;
 }
+.plain form > p {
+  width: 100%;
+}
 .plain p > input {
-  width: 24rem;
+  width: min(24rem, 100%);
 }
 .plain .search {
   display: flex;
@@ -366,13 +369,13 @@ dialog {
 dialog::backdrop {
   background: color-mix(in srgb, var(--page) 95%, transparent);
 }
-.ring {
+.meal-ring {
   position: relative;
   width: min(92vw, 32rem);
   aspect-ratio: 1;
   margin: auto;
 }
-.ring > * {
+.meal-ring > * {
   position: absolute;
   width: 34%;
   aspect-ratio: 1;
@@ -384,47 +387,47 @@ dialog::backdrop {
   text-align: center;
   text-transform: capitalize;
 }
-.ring a > svg {
+.meal-ring a > svg {
   position: absolute;
   inset: 0;
   transition: transform 0.2s;
 }
-.ring a:hover > svg {
+.meal-ring a:hover > svg {
   transform: scale(1.06);
 }
-.ring span {
+.meal-ring span {
   position: relative;
 }
-.ring .meal-icon {
+.meal-ring .meal-icon {
   width: 2.6em;
   margin: 0 auto 0.3em;
 }
-.ring .breakfast {
+.meal-ring .breakfast {
   left: 33%;
   top: 0;
   --y: 97%;
 }
-.ring .lunch {
+.meal-ring .lunch {
   right: 0;
   top: 33%;
   --x: -97%;
 }
-.ring .dinner {
+.meal-ring .dinner {
   left: 33%;
   bottom: 0;
   --y: -97%;
   --behind: var(--dinner);
   color: var(--on-dinner);
 }
-.ring .dinner span {
+.meal-ring .dinner span {
   transform: translate(-0.55em, -0.3em);
 }
-.ring .snacks {
+.meal-ring .snacks {
   left: 0;
   top: 33%;
   --x: 97%;
 }
-.ring .close {
+.meal-ring .close {
   left: 35.5%;
   top: 35.5%;
   width: 29%;

@@ -2,7 +2,9 @@
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 
-const { banana } = JSON.parse(readFileSync("src/food/usda-example.json", "utf8"));
+const { banana } = JSON.parse(
+  readFileSync("src/food/usda-example.json", "utf8"),
+);
 
 let searches = 0;
 createServer(async (request, response) => {

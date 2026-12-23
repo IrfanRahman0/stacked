@@ -37,6 +37,14 @@ for (const [size, width] of [
     await addBanana(page, "Breakfast");
     await expect(day).toHaveText("2,078 calories left");
 
+    async function nothingSticksOut() {
+      const sideways = await page.evaluate(() =>
+        [...document.querySelectorAll("main input, main button, main select")]
+          .filter((e) => e.getBoundingClientRect().right > innerWidth)
+          .map((e) => e.id || e.textContent),
+      );
+      expect(sideways).toEqual([]);
+    }
     async function everythingIsThere() {
       await expect(day).toHaveText("2,078 calories left");
       await expect(page.getByText("0.5 of 2 liters")).toBeVisible();
@@ -44,10 +52,7 @@ for (const [size, width] of [
         page.getByRole("img", { name: "A pizza with 1 food, 6%" }),
       ).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("data-style", "ember");
-      const sideways = await page.evaluate(
-        () => document.documentElement.scrollWidth - innerWidth,
-      );
-      expect(sideways).toBeLessThanOrEqual(0);
+      await nothingSticksOut();
     }
     await everythingIsThere();
     await page.reload();
@@ -56,6 +61,7 @@ for (const [size, width] of [
     await page
       .getByRole("link", { name: "Save your data with an account" })
       .click();
+    await nothingSticksOut();
     await page.getByLabel("Name").fill("Ada");
     await page.getByLabel("Email").fill(`ada-${size}@example.com`);
     await page.getByLabel("Password").fill("only-for-this-test");
@@ -81,6 +87,7 @@ for (const [size, width] of [
     await page.keyboard.press("Enter");
     const add = page.getByRole("button", { name: "Add Banana, raw" });
     await expect(add).toBeVisible();
+    await nothingSticksOut();
     const before = await searches();
     await add.click();
     await expect(day).toHaveText("1,833 calories left");
