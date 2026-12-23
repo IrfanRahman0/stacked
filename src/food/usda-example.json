@@ -622,5 +622,139 @@
     ]
    }
   ]
+ },
+ "white rice": {
+  "survey": [
+   {
+    "fdcId": 2708990,
+    "description": "Beans and white rice",
+    "dataType": "Survey (FNDDS)",
+    "foodMeasures": [
+     {
+      "disseminationText": "Quantity not specified",
+      "gramWeight": 170,
+      "rank": 2
+     },
+     {
+      "disseminationText": "1 cup",
+      "gramWeight": 170,
+      "rank": 1
+     }
+    ],
+    "foodNutrients": [
+     {
+      "nutrientId": 1003,
+      "value": 6.5
+     },
+     {
+      "nutrientId": 1004,
+      "value": 4.21
+     },
+     {
+      "nutrientId": 1005,
+      "value": 25.19
+     },
+     {
+      "nutrientId": 1008,
+      "value": 164
+     }
+    ]
+   },
+   {
+    "fdcId": 2708950,
+    "description": "Bibimbap, Korean",
+    "dataType": "Survey (FNDDS)",
+    "foodMeasures": [
+     {
+      "disseminationText": "Quantity not specified",
+      "gramWeight": 121,
+      "rank": 2
+     },
+     {
+      "disseminationText": "1 cup",
+      "gramWeight": 162,
+      "rank": 1
+     }
+    ],
+    "foodNutrients": [
+     {
+      "nutrientId": 1003,
+      "value": 5.5
+     },
+     {
+      "nutrientId": 1004,
+      "value": 2.44
+     },
+     {
+      "nutrientId": 1005,
+      "value": 8.11
+     },
+     {
+      "nutrientId": 1008,
+      "value": 76
+     }
+    ]
+   },
+   {
+    "fdcId": 2708422,
+    "description": "Rice, white, cooked, glutinous",
+    "dataType": "Survey (FNDDS)",
+    "foodMeasures": [
+     {
+      "disseminationText": "Quantity not specified",
+      "gramWeight": 130,
+      "rank": 4
+     },
+     {
+      "disseminationText": "1 cup, cooked",
+      "gramWeight": 174,
+      "rank": 1
+     }
+    ],
+    "foodNutrients": [
+     {
+      "nutrientId": 1003,
+      "value": 2.01
+     },
+     {
+      "nutrientId": 1004,
+      "value": 0.19
+     },
+     {
+      "nutrientId": 1005,
+      "value": 20.97
+     },
+     {
+      "nutrientId": 1008,
+      "value": 96
+     }
+    ]
+   },
+   {
+    "fdcId": 2710788,
+    "description": "Rice, white, cooked, as ingredient",
+    "dataType": "Survey (FNDDS)",
+    "foodMeasures": [],
+    "foodNutrients": [
+     {
+      "nutrientId": 1003,
+      "value": 2.54
+     },
+     {
+      "nutrientId": 1004,
+      "value": 0.37
+     },
+     {
+      "nutrientId": 1005,
+      "value": 28.98
+     },
+     {
+      "nutrientId": 1008,
+      "value": 130
+     }
+    ]
+   }
+  ],
+  "branded": []
  }
 }

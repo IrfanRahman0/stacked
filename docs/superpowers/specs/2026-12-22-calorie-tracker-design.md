@@ -71,6 +71,13 @@ Rules, all **(proposed)**:
 
 Example: 14,000 a week is 2,000 a day. Monday is on target and Tuesday is 300 over. The other five days become 1,940 each.
 
+### Progress bars (asked for 2026-12-22)
+- A daily bar showing calories against the day's target, with protein, fat and carbs in grams under it.
+- A weekly bar alongside it, showing calories against the week's target.
+
+### Water (asked for 2026-12-22)
+A water bar that fills toward a daily amount the user picks. Guests get it too.
+
 ### History
 Charts of daily calories against target, and body weight over time. Weight is a single optional number per day.
 

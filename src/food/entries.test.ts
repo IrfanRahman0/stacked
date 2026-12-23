@@ -1,0 +1,134 @@
+import { beforeEach, expect, test } from "vitest";
+import { user } from "@/db/schema";
+import { testDb } from "@/db/test-db";
+import {
+  addEntry,
+  changeQuantity,
+  deleteEntry,
+  listEntries,
+  type NewEntry,
+  parseEntry,
+  parseQuantity,
+  total,
+} from "./entries";
+
+const getTestDb = testDb();
+const day = "2026-12-01";
+const banana: NewEntry = {
+  date: day,
+  meal: "breakfast",
+  name: "Banana, raw",
+  serving: "1 banana",
+  quantity: 2,
+  calories: 100,
+  protein: 1,
+  carbs: 25,
+  fat: 0.5,
+};
+const egg: NewEntry = {
+  ...banana,
+  name: "Egg",
+  serving: "1 egg",
+  quantity: 1.5,
+  calories: 80,
+  protein: 6,
+  carbs: 0,
+  fat: 5,
+};
+
+beforeEach(() =>
+  getTestDb()
+    .insert(user)
+    .values(
+      ["u1", "u2"].map((id) => ({ id, name: id, email: `${id}@example.com` })),
+    ),
+);
+const list = (userId = "u1", date = day) =>
+  listEntries(getTestDb(), userId, date);
+
+test("adds up a day", async () => {
+  await addEntry(getTestDb(), "u1", banana);
+  await addEntry(getTestDb(), "u1", egg);
+  const entries = await list();
+  expect(entries.map((e) => e.name)).toEqual(["Banana, raw", "Egg"]);
+  expect(total(entries)).toEqual({
+    calories: 320,
+    protein: 11,
+    carbs: 50,
+    fat: 8.5,
+  });
+});
+
+test("lists only that day and that user", async () => {
+  await addEntry(getTestDb(), "u1", banana);
+  expect(await list("u1", "2026-12-02")).toEqual([]);
+  expect(await list("u2")).toEqual([]);
+});
+
+test("another user can't change or delete an entry", async () => {
+  const db = getTestDb();
+  await addEntry(db, "u1", banana);
+  const before = await list();
+  await changeQuantity(db, "u2", before[0].id, 9);
+  await deleteEntry(db, "u2", before[0].id);
+  expect(await list()).toEqual(before);
+});
+
+test("changing the quantity keeps the food's own numbers", async () => {
+  const db = getTestDb();
+  await addEntry(db, "u1", banana);
+  const [entry] = await list();
+  await changeQuantity(db, "u1", entry.id, 0.5);
+  expect(await list()).toEqual([{ ...entry, quantity: 0.5 }]);
+});
+
+test("deleting removes only that entry", async () => {
+  const db = getTestDb();
+  await addEntry(db, "u1", banana);
+  await addEntry(db, "u1", egg);
+  await deleteEntry(db, "u1", (await list())[0].id);
+  expect((await list()).map((e) => e.name)).toEqual(["Egg"]);
+});
+
+test("an id that isn't an id is ignored, not a crash", async () => {
+  const db = getTestDb();
+  await addEntry(db, "u1", banana);
+  await changeQuantity(db, "u1", "nope", 1);
+  await deleteEntry(db, "u1", "' or 1=1 --");
+  expect(await list()).toHaveLength(1);
+});
+
+test.each([0, -1, "abc", "", " ", "1e999", 10001, null, undefined, [5]])(
+  "refuses the quantity %j",
+  (quantity) => {
+    expect(parseQuantity(quantity)).toBeNull();
+    expect(parseEntry({ ...banana, quantity })).toBeNull();
+  },
+);
+
+test("accepts a typed quantity", () => {
+  expect(parseQuantity("1.5")).toBe(1.5);
+  expect(parseEntry({ ...banana, quantity: "0.25" })?.quantity).toBe(0.25);
+});
+
+test.each([
+  ["a date that doesn't exist", { date: "2026-02-30" }],
+  ["an unknown meal", { meal: "brunch" }],
+  ["an empty name", { name: "  " }],
+  ["a name over 300 characters", { name: "a".repeat(301) }],
+  ["no serving", { serving: undefined }],
+  ["negative calories", { calories: -1 }],
+  ["missing protein", { protein: undefined }],
+  ["calories that aren't a number", { calories: NaN }],
+  ["huge fat", { fat: 1e9 }],
+])("refuses an entry with %s", (_reason, change) => {
+  expect(parseEntry({ ...banana, ...change })).toBeNull();
+});
+
+test.each([null, undefined, "text", 5, []])("refuses %j as an entry", (input) => {
+  expect(parseEntry(input)).toBeNull();
+});
+
+test("keeps only the fields it knows, so nobody can pick a user or id", () => {
+  expect(parseEntry({ ...banana, userId: "u2", id: "x" })).toEqual(banana);
+});

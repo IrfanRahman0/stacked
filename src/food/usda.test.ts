@@ -52,6 +52,15 @@ test("milk finds plain milk, not coconut milk", async () => {
   expect(names.slice(0, 2)).toEqual(["Milk, plain", "Milk, whole"]);
 });
 
+test("white rice finds foods USDA files as 'Rice, white'", async () => {
+  answerWith("white rice");
+  const names = (await search("white rice")).map((f) => f.name);
+  expect(names.slice(0, 2)).toEqual([
+    "Rice, white, cooked, glutinous",
+    "Rice, white, cooked, as ingredient",
+  ]);
+});
+
 test("a food without calories is left out", async () => {
   answerWith("milk");
   const names = (await search("milk")).map((f) => f.name);

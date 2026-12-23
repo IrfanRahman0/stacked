@@ -1,0 +1,15 @@
+/** The calendar day on this person's own clock, as YYYY-MM-DD. */
+export function localDate(now = new Date()) {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+/** True for a real day written as YYYY-MM-DD. */
+export function isCalendarDate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^[12]\d{3}-\d\d-\d\d$/.test(value))
+    return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  // JavaScript turns February 30 into March 2, so check it comes back the same.
+  return !isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}

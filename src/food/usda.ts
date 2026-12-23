@@ -77,12 +77,18 @@ function rank(foods: UsdaFood[], query: string) {
   const wanted = simplify(query);
   const score = ({ description }: UsdaFood) => {
     const parts = description.split(",").map((part) => part.trim());
+    const kind = simplify(parts[0]);
+    const name = ` ${simplify(description)} `;
+    const words = wanted.split(" ");
     const match =
-      simplify(parts[0]) === wanted
+      kind === wanted
         ? 0
-        : `${simplify(description)} `.startsWith(`${wanted} `)
+        : // "white rice" is filed as "Rice, white"
+          words.includes(kind) && words.every((w) => name.includes(` ${w} `))
           ? 1
-          : 2;
+          : name.startsWith(` ${wanted} `)
+            ? 2
+            : 3;
     const basic = parts.some((p) => ["NFS", "raw", "whole"].includes(p));
     return match * 2 + (basic ? 0 : 1);
   };
@@ -111,8 +117,10 @@ function toPlainFood(food: UsdaFood): Food[] {
   return [
     {
       id: food.fdcId,
-      // NFS is USDA's "not further specified".
-      name: food.description.replace(/\bNFS\b/, "plain"),
+      // USDA shorthand: "not further specified" and "not specified as to fat".
+      name: food.description
+        .replace(/\bNFS\b/, "plain")
+        .replace(/\bNS as to (.+)$/, "$1 not specified"),
       brand: null,
       servings: [...servings, serving("g", per100, 1)],
     },

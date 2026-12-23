@@ -1,5 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
+import { isCalendarDate } from "@/dates";
 import { weights } from "@/db/schema";
 
 export type Weight = { date: string; pounds: number };
@@ -13,14 +14,6 @@ export function parseWeight(input: {
   if (!(pounds >= 0.1 && pounds <= 1500)) return null;
   if (!isCalendarDate(input.date)) return null;
   return { date: input.date, pounds };
-}
-
-function isCalendarDate(value: unknown): value is string {
-  if (typeof value !== "string" || !/^[12]\d{3}-\d\d-\d\d$/.test(value))
-    return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  // JavaScript turns February 30 into March 2, so check it comes back the same.
-  return !isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
 export async function saveWeight(db: Db, userId: string, weight: Weight) {

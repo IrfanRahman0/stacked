@@ -1,0 +1,122 @@
+import { and, asc, eq } from "drizzle-orm";
+import { isCalendarDate } from "@/dates";
+import type { Db } from "@/db/client";
+import { foodEntries } from "@/db/schema";
+import type { Nutrition } from "./usda";
+
+export const meals = foodEntries.meal.enumValues;
+export type Meal = (typeof meals)[number];
+
+/** The nutrition is for one serving, not for the whole quantity. */
+export type NewEntry = {
+  date: string;
+  meal: Meal;
+  name: string;
+  serving: string;
+  quantity: number;
+} & Nutrition;
+export type Entry = NewEntry & { id: string };
+
+export const isMeal = (value: unknown): value is Meal =>
+  meals.includes(value as Meal);
+
+export function parseQuantity(input: unknown): number | null {
+  const quantity = parseNumber(input, 10_000);
+  return quantity === 0 ? null : quantity;
+}
+
+/** Checks what the browser sent. Returns null if any part is not usable. */
+export function parseEntry(input: unknown): NewEntry | null {
+  if (typeof input !== "object" || input === null) return null;
+  const raw = input as Record<string, unknown>;
+  const quantity = parseQuantity(raw.quantity);
+  const calories = parseNumber(raw.calories, 10_000);
+  const protein = parseNumber(raw.protein, 1000);
+  const carbs = parseNumber(raw.carbs, 1000);
+  const fat = parseNumber(raw.fat, 1000);
+  if (
+    !isCalendarDate(raw.date) ||
+    !isMeal(raw.meal) ||
+    !isShortText(raw.name) ||
+    !isShortText(raw.serving) ||
+    quantity === null ||
+    calories === null ||
+    protein === null ||
+    carbs === null ||
+    fat === null
+  )
+    return null;
+  const { date, meal, name, serving } = raw;
+  return { date, meal, name, serving, quantity, calories, protein, carbs, fat };
+}
+
+/** A number, or text holding one, from 0 to max. */
+function parseNumber(input: unknown, max: number): number | null {
+  if (typeof input === "string" ? !input.trim() : typeof input !== "number")
+    return null;
+  const number = Number(input);
+  return number >= 0 && number <= max ? number : null;
+}
+
+const isShortText = (value: unknown): value is string =>
+  typeof value === "string" && value.trim() !== "" && value.length <= 300;
+
+export async function addEntry(db: Db, userId: string, entry: NewEntry) {
+  await db.insert(foodEntries).values({ ...entry, userId });
+}
+
+export function listEntries(
+  db: Db,
+  userId: string,
+  date: string,
+): Promise<Entry[]> {
+  return db
+    .select({
+      id: foodEntries.id,
+      date: foodEntries.date,
+      meal: foodEntries.meal,
+      name: foodEntries.name,
+      serving: foodEntries.serving,
+      quantity: foodEntries.quantity,
+      calories: foodEntries.calories,
+      protein: foodEntries.protein,
+      carbs: foodEntries.carbs,
+      fat: foodEntries.fat,
+    })
+    .from(foodEntries)
+    .where(and(eq(foodEntries.userId, userId), eq(foodEntries.date, date)))
+    .orderBy(asc(foodEntries.createdAt), asc(foodEntries.id));
+}
+
+export async function changeQuantity(
+  db: Db,
+  userId: string,
+  id: string,
+  quantity: number,
+) {
+  if (!isId(id)) return;
+  await db.update(foodEntries).set({ quantity }).where(ownEntry(userId, id));
+}
+
+export async function deleteEntry(db: Db, userId: string, id: string) {
+  if (!isId(id)) return;
+  await db.delete(foodEntries).where(ownEntry(userId, id));
+}
+
+/** Matching the user too is what stops people changing each other's entries. */
+const ownEntry = (userId: string, id: string) =>
+  and(eq(foodEntries.id, id), eq(foodEntries.userId, userId));
+
+const isId = (id: unknown) =>
+  typeof id === "string" && /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/.test(id);
+
+export function total(entries: Entry[]): Nutrition {
+  const sum = (key: keyof Nutrition) =>
+    entries.reduce((all, entry) => all + entry[key] * entry.quantity, 0);
+  return {
+    calories: sum("calories"),
+    protein: sum("protein"),
+    carbs: sum("carbs"),
+    fat: sum("fat"),
+  };
+}

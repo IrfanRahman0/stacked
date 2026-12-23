@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { beforeEach, expect, test, vi } from "vitest";
 import { user, weights } from "@/db/schema";
 import { testDb } from "@/db/test-db";
+import { addEntry, listEntries, type NewEntry } from "@/food/entries";
 import { listWeights, saveWeight } from "@/weights/weights";
 import { createAuth } from "./auth";
 import { moveGuestData } from "./move-guest-data";
@@ -23,6 +24,17 @@ async function signIn(path: string, body = {}, cookie = "") {
 }
 const newGuest = () => signIn("/sign-in/anonymous");
 const day1 = { date: "2026-12-01", pounds: 180 };
+const toast: NewEntry = {
+  date: "2026-12-01",
+  meal: "breakfast",
+  name: "Toast",
+  serving: "1 slice",
+  quantity: 1,
+  calories: 80,
+  protein: 3,
+  carbs: 14,
+  fat: 1,
+};
 const day2 = { date: "2026-12-02", pounds: 175 };
 
 test("signing up moves a guest's weights into the account", async () => {
@@ -46,6 +58,19 @@ test("logging in adds a guest's weights to the account", async () => {
   await signIn("/sign-in/email", ada, guest.cookie);
 
   expect(await listWeights(db, id)).toEqual([day2, day1]);
+});
+
+test("foods from the same day are kept from both", async () => {
+  const db = getTestDb();
+  const { id } = await signIn("/sign-up/email", ada);
+  await addEntry(db, id, toast);
+  const guest = await newGuest();
+  await addEntry(db, guest.id, { ...toast, name: "Jam" });
+
+  await signIn("/sign-in/email", ada, guest.cookie);
+
+  const names = (await listEntries(db, id, toast.date)).map((e) => e.name);
+  expect(names).toEqual(["Toast", "Jam"]);
 });
 
 test("the account's number wins when both have the same day", async () => {
@@ -125,6 +150,7 @@ test("every table that belongs to a user is covered by the move", async () => {
   // Adding a table for user data? Add a row for it here and move it in moveGuestData.
   const addRow: Record<string, (userId: string) => Promise<unknown>> = {
     weights: (userId) => saveWeight(db, userId, day1),
+    food_entries: (userId) => addEntry(db, userId, toast),
   };
 
   const { rows } = await db.execute<{ name: string }>(sql`

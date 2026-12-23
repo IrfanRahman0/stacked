@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { localDate } from "./local-date";
+import { localDate } from "./dates";
 
 test("uses the day on the person's own clock, even just before midnight", () => {
   expect(localDate(new Date(2026, 0, 5, 0, 0, 1))).toBe("2026-01-05");

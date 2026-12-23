@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
+import { localDate } from "@/dates";
 import { saveWeightAction } from "./actions";
-import { localDate } from "./local-date";
 
 export function WeightForm() {
   const [state, action, pending] = useActionState(

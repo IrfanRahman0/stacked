@@ -22,6 +22,13 @@
       "when": 1797982862271,
       "tag": "0002_weights",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797984164465,
+      "tag": "0003_food_entries",
+      "breakpoints": true
     }
   ]
 }

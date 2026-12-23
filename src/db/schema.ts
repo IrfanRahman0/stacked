@@ -1,11 +1,14 @@
 import {
   boolean,
   date,
+  doublePrecision,
+  index,
   numeric,
   pgTable,
   primaryKey,
   text,
   timestamp,
+  uuid,
 } from "drizzle-orm/pg-core";
 
 // The next four tables belong to Better Auth, which decides their columns.
@@ -74,4 +77,27 @@ export const weights = pgTable(
     pounds: numeric({ precision: 5, scale: 1, mode: "number" }).notNull(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.date] })],
+);
+
+export const foodEntries = pgTable(
+  "food_entries",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    date: date({ mode: "string" }).notNull(), // the user's own calendar day
+    meal: text({ enum: ["breakfast", "lunch", "dinner", "snacks"] }).notNull(),
+    // A copy of the food as it was when logged, so past days never change.
+    name: text().notNull(),
+    serving: text().notNull(),
+    quantity: doublePrecision().notNull(),
+    // For one serving. Multiply by quantity, so edits never drift by rounding.
+    calories: doublePrecision().notNull(),
+    protein: doublePrecision().notNull(),
+    carbs: doublePrecision().notNull(),
+    fat: doublePrecision().notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [index().on(table.userId, table.date)],
 );
