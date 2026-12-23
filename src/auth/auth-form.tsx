@@ -69,6 +69,12 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           required
         />
       </p>
+      {signingUp && (
+        <p>
+          There&apos;s no password reset yet, so keep your password somewhere
+          safe.
+        </p>
+      )}
       <button className="bubble" disabled={pending}>
         {pending ? "Please wait…" : signingUp ? "Sign up" : "Log in"}
       </button>

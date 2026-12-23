@@ -37,6 +37,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
         </header>
         {children}
+        <footer className="end">
+          <Link href="/privacy" className="bubble">
+            Privacy
+          </Link>
+        </footer>
       </body>
     </html>
   );

@@ -105,11 +105,21 @@ for (const width of [320, 390])
     await page.setViewportSize({ width, height: 700 });
     await page.goto("/");
     await addBanana(page, "Lunch");
+    // Add food and Change food line up under each other, on one line each.
+    const [add, change] = await Promise.all(
+      ["Add food", "Change food"].map((name) =>
+        page.getByRole("button", { name, exact: true }).boundingBox(),
+      ),
+    );
+    expect(change!.x).toBeCloseTo(add!.x, 0);
+    expect(change!.width).toBeCloseTo(add!.width, 0);
+    expect(change!.height).toBeLessThan(50);
     for (const url of [
       page.url(),
       "/add?meal=lunch&q=banana&date=2026-12-01",
       "/signup",
       "/login",
+      "/privacy",
     ]) {
       await page.goto(url);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
