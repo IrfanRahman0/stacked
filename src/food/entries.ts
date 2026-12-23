@@ -114,7 +114,7 @@ export function listEntries(
 }
 
 /** The last foods this user logged, each once. Saved foods have their own list. */
-export async function listRecentFoods(db: Db, userId: string) {
+export async function listRecentFoods(db: Db, userId: string, limit = 5) {
   const { name, serving, calories, protein, carbs, fat, createdAt } =
     foodEntries;
   const latest = db
@@ -158,7 +158,7 @@ export async function listRecentFoods(db: Db, userId: string) {
     })
     .from(latest)
     .orderBy(desc(latest.createdAt))
-    .limit(5);
+    .limit(limit);
 }
 
 /** Calories for each day of the week that holds this date, Monday first. */

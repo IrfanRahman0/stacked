@@ -8,8 +8,17 @@ import { GoalsForm } from "@/goals/goals-form";
 import { WaterBar } from "@/water/water-bar";
 import { getWater } from "@/water/water";
 import { AddRing } from "./add-ring";
-import { type Entry, listEntries, listWeek, meals, total } from "./entries";
+import { type CustomFood, listCustomFoods } from "./custom-foods";
+import {
+  type Entry,
+  listEntries,
+  listRecentFoods,
+  listWeek,
+  meals,
+  total,
+} from "./entries";
 import { EntryRow } from "./entry-row";
+import { FitsList } from "./fits-list";
 import { FocusDay } from "./focus-day";
 import { LogAgain } from "./log-again";
 import { MealIcon } from "./meal-icon";
@@ -19,6 +28,7 @@ import { FoodPicture, isPicture, pictures } from "./pictures/food-picture";
 import { SaveMeal } from "./save-meal";
 import { SharePie } from "./share-pie";
 import { WeekChart } from "./week-chart";
+import { whatFits } from "./what-fits";
 
 const whole = (value: number) => Math.round(value).toLocaleString("en-US");
 const share = (part: number, all: number) =>
@@ -33,13 +43,16 @@ async function loadDay(date: string) {
       saved: false,
       week: [] as { date: string; calories: number }[],
       water: 0,
+      usual: [] as CustomFood[],
     };
   const db = await getDb();
-  const [entries, goals, week, water] = await Promise.all([
+  const [entries, goals, week, water, own, recent] = await Promise.all([
     listEntries(db, user.id, date),
     getGoals(db, user.id, date),
     listWeek(db, user.id, date),
     getWater(db, user.id, date),
+    listCustomFoods(db, user.id),
+    listRecentFoods(db, user.id, 100),
   ]);
   return {
     entries,
@@ -47,17 +60,25 @@ async function loadDay(date: string) {
     saved: goals !== null,
     week,
     water,
+    usual: [
+      ...own,
+      ...recent.map((food) => ({
+        ...food,
+        id: JSON.stringify([food.name, food.serving]),
+      })),
+    ],
   };
 }
 
 export async function DayLog({ date }: { date: string }) {
-  const { entries, goals, saved, week, water } = await loadDay(date);
+  const { entries, goals, saved, week, water, usual } = await loadDay(date);
   const { calories, protein, carbs, fat } = total(entries);
   const picked = (await cookies()).get("food")?.value;
   const picture = isPicture(picked) ? picked : "burger";
   const goal = goals.calories;
   const weekGoal = goal * 7;
   const left = Math.round(goal - calories);
+  const fits = whatFits(usual, left);
   const inMeal = (meal: string) =>
     entries.filter((entry) => entry.meal === meal);
   const weekCalories = week.reduce((sum, day) => sum + day.calories, 0);
@@ -205,6 +226,20 @@ export async function DayLog({ date }: { date: string }) {
             </div>
           )}
         </div>
+      </section>
+
+      <section data-colors="week">
+        <h2 data-move="lift">What still fits</h2>
+        <p className="lede">
+          {left <= 0
+            ? "You’ve reached your goal for this day."
+            : usual.length === 0
+              ? "Log or save some foods first, and the ones that fit will show here."
+              : fits.length === 0
+                ? `None of your usual foods fit in ${whole(left)} calories.`
+                : `Foods you already eat that fit in the ${whole(left)} calories left.`}
+        </p>
+        {fits.length > 0 && <FitsList foods={fits} date={date} meals={meals} />}
       </section>
 
       <section data-colors="share">

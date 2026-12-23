@@ -1,6 +1,6 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { defineConfig } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 
 const site = "http://127.0.0.1:3100";
 
@@ -10,7 +10,14 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3, // more would make the animation tests wait for the processor
   // Uses the Chrome already on this PC and on GitHub's machines.
-  use: { baseURL: site, channel: "chrome", trace: "retain-on-failure" },
+  // A phone, because that is where the site is used most. Tests that also need
+  // a computer set their own width.
+  use: {
+    ...devices["Pixel 7"],
+    baseURL: site,
+    channel: "chrome",
+    trace: "retain-on-failure",
+  },
   webServer: [
     { command: "node e2e/fake-usda.mjs", port: 3101 },
     {

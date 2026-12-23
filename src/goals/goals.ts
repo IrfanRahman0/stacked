@@ -5,7 +5,11 @@ import { goals } from "@/db/schema";
 import { parsePounds } from "@/weights/weights";
 
 /** Calories and water are for one day. The week's goal is seven times that. */
-export type Goals = { calories: number; waterMl: number; pounds: number | null };
+export type Goals = {
+  calories: number;
+  waterMl: number;
+  pounds: number | null;
+};
 
 /** Shown until someone sets their own. A placeholder, not advice. */
 export const startingGoals: Goals = {
@@ -13,6 +17,9 @@ export const startingGoals: Goals = {
   waterMl: 2000,
   pounds: null,
 };
+
+/** The least a day's goal can be, and the least the site ever suggests. */
+export const leastCalories = 1200;
 
 /** Checks what the browser sent. Returns null if any part is not usable. */
 export function parseGoals(input: unknown): Goals | null {
@@ -23,7 +30,7 @@ export function parseGoals(input: unknown): Goals | null {
   const noWeight = raw.pounds === null || raw.pounds === "";
   const pounds = noWeight ? null : parsePounds(raw.pounds);
   if (
-    !isWholeBetween(calories, 1200, 5000) ||
+    !isWholeBetween(calories, leastCalories, 5000) ||
     !isWholeBetween(waterMl, 1000, 4000) ||
     (pounds === null && !noWeight)
   )

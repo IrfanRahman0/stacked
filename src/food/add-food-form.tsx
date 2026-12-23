@@ -6,9 +6,9 @@ import { couldNotSave } from "@/could-not-save";
 import { addEntryAction } from "./actions";
 import type { Meal } from "./entries";
 import type { Food, Serving } from "./usda";
+import { usualQuantity } from "./what-fits";
 
-const usualQuantity = ({ label }: Serving) =>
-  label === "g" || label === "ml" ? "100" : "1";
+const startAmount = ({ label }: Serving) => String(usualQuantity(label));
 
 export function AddFoodForm(props: {
   food: Food;
@@ -19,7 +19,7 @@ export function AddFoodForm(props: {
   const { food, date, meal } = props;
   const router = useRouter();
   const [chosen, setChosen] = useState(0);
-  const [quantity, setQuantity] = useState(usualQuantity(food.servings[0]));
+  const [quantity, setQuantity] = useState(startAmount(food.servings[0]));
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
   const serving = food.servings[chosen];
@@ -40,8 +40,11 @@ export function AddFoodForm(props: {
       if (result.error) setError(result.error);
       else {
         // Next keeps this page, so the next meal would start with this amount.
-        setQuantity(usualQuantity(serving));
-        router.push(`/?date=${date}#day`);
+        setQuantity(startAmount(serving));
+        if (location.pathname === "/") {
+          router.refresh();
+          document.getElementById("day")?.focus();
+        } else router.push(`/?date=${date}#day`);
       }
     });
   }
@@ -66,7 +69,7 @@ export function AddFoodForm(props: {
           onChange={(event) => {
             const index = Number(event.target.value);
             setChosen(index);
-            setQuantity(usualQuantity(food.servings[index]));
+            setQuantity(startAmount(food.servings[index]));
           }}
           aria-label={`Serving of ${name}`}
         >

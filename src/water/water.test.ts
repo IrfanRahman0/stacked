@@ -13,7 +13,10 @@ const addUsers = (...ids: string[]) =>
 test("two glasses added at the same moment both count", async () => {
   const db = getTestDb();
   await addUsers("u1");
-  await Promise.all([addWater(db, "u1", day, 250), addWater(db, "u1", day, 250)]);
+  await Promise.all([
+    addWater(db, "u1", day, 250),
+    addWater(db, "u1", day, 250),
+  ]);
   expect(await getWater(db, "u1", day)).toBe(500);
 });
 

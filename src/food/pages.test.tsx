@@ -7,6 +7,7 @@ import { user } from "@/db/schema";
 import { testDb } from "@/db/test-db";
 import { saveGoals } from "@/goals/goals";
 import { addWater } from "@/water/water";
+import { saveCustomFood } from "./custom-foods";
 import { DayLog } from "./day-log";
 import { addEntry, type NewEntry } from "./entries";
 import { HistorySections } from "./history-sections";
@@ -216,4 +217,36 @@ test("no two neighbors on the page share a key", async () => {
   }
   check(await DayLog({ date }));
   check(await HistorySections({ date }));
+});
+
+test("what still fits comes from saved and logged foods", async () => {
+  expect(text(await day())).toContain("Log or save some foods first");
+  await logIn();
+  await saveCustomFood(getTestDb(), "u1", {
+    ...banana,
+    name: "My rice",
+    calories: 1500,
+  });
+  await eat(400, { date: "2026-11-30", name: "Soup" });
+  await eat(900, { date: "2026-11-30", name: "Pie" });
+  expect(await day()).toMatch(/Add My rice.*Add Pie.*Add Soup/);
+  await eat(1500, { name: "Lunch" });
+  const html = await day();
+  expect(html).toContain('aria-label="Add Soup"');
+  expect(html).not.toContain('aria-label="Add Pie"');
+  await eat(400);
+  expect(text(await day())).toContain(
+    "None of your usual foods fit in 100 calories.",
+  );
+  await eat(100);
+  expect(text(await day())).toContain("You’ve reached your goal for this day.");
+});
+
+test("a high day shows how the week still adds up", async () => {
+  await logIn();
+  await eat(2500, { date: "2026-11-30" });
+  await eat(100);
+  expect(text(await day())).toContain(
+    "then average 1,900 a day through Sunday",
+  );
 });

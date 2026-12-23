@@ -97,3 +97,36 @@ test("a corrected weight shows at once, even while looking at an older day", asy
   await save("179");
   await shown("179");
 });
+
+for (const width of [320, 390])
+  test(`everything on a ${width} wide phone fits and is easy to tap`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/");
+    await addBanana(page, "Lunch");
+    for (const url of [
+      page.url(),
+      "/add?meal=lunch&q=banana&date=2026-12-01",
+      "/signup",
+      "/login",
+    ]) {
+      await page.goto(url);
+      await expect(page.locator("main h1")).toBeVisible();
+      const problems = await page.evaluate(() =>
+        [...document.querySelectorAll("a, button, input, select, summary")]
+          .filter((e) => e.checkVisibility() && e.clientWidth > 1)
+          .filter((e) => {
+            const { width, height, left, right } = e.getBoundingClientRect();
+            const tiny = Math.min(width, height) < 43.5;
+            // Phones zoom in on fields with smaller text
+            const zooms =
+              e.matches("input, select") &&
+              parseFloat(getComputedStyle(e).fontSize) < 16;
+            return tiny || zooms || left < 0 || right > innerWidth;
+          })
+          .map((e) => e.outerHTML.slice(0, 120)),
+      );
+      expect(problems).toEqual([]);
+    }
+  });

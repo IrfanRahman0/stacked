@@ -115,8 +115,10 @@ button {
   font-weight: 700;
   transition: transform 0.25s;
 }
-.bubble:hover:not(:disabled) {
-  transform: scale(0.96);
+@media (hover: hover) {
+  .bubble:hover:not(:disabled) {
+    transform: scale(0.96);
+  }
 }
 .bubble:disabled {
   opacity: 0.5;
@@ -137,9 +139,11 @@ button {
   font-weight: 700;
   min-height: 44px;
 }
-.button:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--page);
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--page);
+  }
 }
 .button:disabled {
   opacity: 0.5;
@@ -175,8 +179,12 @@ main select {
   margin-bottom: 1.25rem;
   font-size: clamp(3.6rem, 8vw, 6.5rem);
 }
-.plain form ~ p > .button {
-  margin-left: 0.6rem;
+.plain form ~ p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
 }
 .plain form {
   display: grid;
@@ -212,6 +220,8 @@ main select {
   border-top: 1px solid var(--line);
 }
 .results form {
+  display: grid;
+  margin-block: 1rem;
   grid-template-columns: 7rem minmax(0, 1fr) 7.5rem auto;
   align-items: center;
   gap: 0.6rem 1rem;
@@ -240,7 +250,7 @@ summary.button::marker {
   margin-block: 1.5rem;
 }
 .plain h2 {
-  margin-bottom: 0.75rem;
+  margin-block: 1.5rem 0.75rem;
   font-size: 3rem;
 }
 .results li > details {
@@ -318,10 +328,12 @@ section:last-child {
   margin-top: 0.75rem;
 }
 .front-head nav a {
-  padding-block: 0.6rem;
+  padding-block: 0.7rem;
 }
-.front-head nav a:hover {
-  opacity: 0.7;
+@media (hover: hover) {
+  .front-head nav a:hover {
+    opacity: 0.7;
+  }
 }
 .front-head nav a:first-of-type::before {
   content: "‹ " / "";
@@ -360,8 +372,10 @@ section:last-child {
   letter-spacing: -0.03em;
   transition: transform 0.25s;
 }
-.add-food:hover {
-  transform: scale(0.96);
+@media (hover: hover) {
+  .add-food:hover {
+    transform: scale(0.96);
+  }
 }
 .meters {
   display: grid;
@@ -458,8 +472,10 @@ dialog::backdrop {
   inset: 0;
   transition: transform 0.2s;
 }
-.meal-ring a:hover > svg {
-  transform: scale(1.06);
+@media (hover: hover) {
+  .meal-ring a:hover > svg {
+    transform: scale(1.06);
+  }
 }
 .meal-ring span {
   position: relative;
@@ -524,8 +540,10 @@ dialog::backdrop {
   border-radius: 1rem;
   font-weight: 800;
 }
-.looks button:hover {
-  border-color: var(--line);
+@media (hover: hover) {
+  .looks button:hover {
+    border-color: var(--line);
+  }
 }
 .looks [aria-pressed="true"] {
   border-color: var(--ink);
@@ -671,7 +689,21 @@ input[type="range"] {
   cursor: pointer;
 }
 
+/* What still fits */
+.fits-meal {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.fits-meal select {
+  text-transform: capitalize;
+}
+
 /* Your week */
+.advice {
+  margin-block: 1.5rem 0;
+}
 .week {
   position: relative;
   display: grid;
@@ -795,6 +827,9 @@ section > h3 {
 }
 
 @media (max-width: 760px) {
+  .front-head nav strong {
+    width: 100%;
+  }
   .results form {
     grid-template-columns: 6rem minmax(0, 1fr);
   }

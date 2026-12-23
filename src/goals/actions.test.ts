@@ -74,7 +74,9 @@ test.each([249, 1_000_000, "250", "250; drop table water", null, NaN])(
 
 test("bad goals or a bad day save nothing and make no guest", async () => {
   const good = { calories: 2200, waterMl: 2500, pounds: null };
-  expect((await saveGoalsAction(day, { ...good, calories: 1 })).error).toBeTruthy();
+  expect(
+    (await saveGoalsAction(day, { ...good, calories: 1 })).error,
+  ).toBeTruthy();
   expect((await saveGoalsAction("2026-02-30", good)).error).toBeTruthy();
   expect((await addWaterAction("tomorrow", 250)).error).toBeTruthy();
   expect(await all(user)).toEqual([]);
