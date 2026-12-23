@@ -475,8 +475,10 @@ section:last-child {
 }
 
 /* Windows: the meal ring and the food picker */
+dialog:focus-visible {
+  outline: none; /* it has a border, and everything in it shows its own focus */
+}
 dialog {
-  outline: none;
   width: min(94vw, 34rem);
   max-width: none;
   max-height: none;
@@ -509,6 +511,8 @@ dialog::backdrop {
 .meal-ring a > svg {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   transition: transform 0.2s;
 }
 @media (hover: hover) {
@@ -564,6 +568,13 @@ dialog::backdrop {
   border: 1.5px solid var(--ink);
   background: var(--panel);
 }
+.pick .goals .button {
+  background: var(--ink);
+  color: var(--page);
+}
+.pick > p:not(.choices) {
+  margin-bottom: 1.25rem;
+}
 .pick h2 {
   margin-bottom: 1rem;
   font-size: 3rem;
@@ -605,7 +616,7 @@ dialog::backdrop {
   grid-template-columns: 4rem 1fr;
   gap: 1.25rem;
 }
-/* Safari stretches a drawing that has no size of its own. */
+/* Safari stretches a drawing that has no size of its own: give every one a size. */
 .meal > svg {
   width: 4rem;
   height: 4rem;
@@ -829,12 +840,16 @@ section > details > summary {
 }
 .days {
   display: grid;
-  grid-template-columns: repeat(21, 1fr);
+  grid-template-columns: repeat(21, minmax(0, 1fr));
+  align-items: start;
   gap: 3px;
   margin-block: 1rem;
 }
-.days .none {
+.days > * {
+  width: 100%;
   aspect-ratio: 1;
+}
+.days .none {
   border: 1px solid var(--line);
 }
 .facts {
@@ -874,6 +889,12 @@ section > h3 {
 @media (max-width: 760px) {
   .front-head nav strong {
     width: 100%;
+  }
+  /* The heading already says it, and Change food explains the picture. */
+  .front-head > p,
+  .stage .big,
+  .stage .big + p {
+    display: none;
   }
   .results form {
     grid-template-columns: 6rem minmax(0, 1fr);
@@ -924,7 +945,7 @@ section > h3 {
     width: 100%;
   }
   .days {
-    grid-template-columns: repeat(12, 1fr);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
   }
   .pick {
     padding: 1.25rem;

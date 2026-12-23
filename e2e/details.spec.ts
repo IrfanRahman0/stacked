@@ -64,11 +64,11 @@ test("picking a food keeps your place on the keyboard", async ({ page }) => {
 
 test("'Saved' goes away once a goal changes again", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("Calories a day").fill("2200");
+  await page.getByRole("slider", { name: "Calories a day" }).fill("2200");
   await page.getByRole("button", { name: "Save goals" }).click();
   const saved = page.getByText("Saved, from this week on.");
   await expect(saved).toBeVisible();
-  await page.getByLabel("Calories a day").fill("2400");
+  await page.getByRole("slider", { name: "Calories a day" }).fill("2400");
   await expect(saved).toBeHidden();
 });
 
@@ -117,6 +117,41 @@ test("on a phone the whole top bar scrolls away, and meal icons stay small", asy
   await expect(page.locator(".styles")).toBeInViewport();
   await page.evaluate(() => scrollTo({ top: 900, behavior: "instant" }));
   await expect(page.locator(".styles")).not.toBeInViewport();
+});
+
+test("the 84 days are small squares that fit the page", async ({ page }) => {
+  await page.goto("/");
+  await addBanana(page, "Lunch");
+  const days = page.locator(".days > *");
+  await expect(days).toHaveCount(84);
+  // A shape far too big, which is what Safari makes of one without a size.
+  await page.addStyleTag({
+    content: '.days i::before { content: ""; display: block; width: 300px }',
+  });
+  const sizes = await days.evaluateAll((all) =>
+    all.map((day) => {
+      const { width, height, right } = day.getBoundingClientRect();
+      return {
+        square: Math.abs(width - height) < 1,
+        fits: right <= innerWidth,
+      };
+    }),
+  );
+  expect(sizes.filter(({ square, fits }) => !square || !fits)).toEqual([]);
+});
+
+test("a phone's front page says each thing once", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#day")).toHaveText("2,000 calories left");
+  await expect(page.getByText("left of 2,000")).toBeHidden();
+  await expect(page.locator(".front-head > p")).toBeHidden();
+  await page.getByRole("button", { name: "Change food" }).click();
+  await expect(
+    page.getByRole("dialog").getByText(/^Protein stacks up as patties/),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.getByText("left of 2,000")).toBeVisible();
 });
 
 for (const width of [320, 390])

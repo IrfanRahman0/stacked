@@ -3,7 +3,7 @@
   html {
     scroll-behavior: smooth;
   }
-  [data-motion="wait"]:not(:focus-within) {
+  [data-motion="wait"]:not(:focus-within, dialog *) {
     opacity: 0;
   }
   [data-motion="enter"] {

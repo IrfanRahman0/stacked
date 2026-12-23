@@ -46,6 +46,7 @@ export function FoodPicker({
       >
         <div className="pick">
           <h2 id="pick-food">Pick your food</h2>
+          <p>{pictures[current].explain} as you eat.</p>
           <div className="looks">
             {open &&
               (Object.keys(pictures) as PictureName[]).map((name) => (

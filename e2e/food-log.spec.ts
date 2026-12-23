@@ -28,7 +28,7 @@ for (const [size, width] of [
     await expect(day).toHaveText("2,000 calories left");
 
     // Goals, water, picture and style
-    await page.getByLabel("Calories a day").fill("2200");
+    await page.getByRole("slider", { name: "Calories a day" }).fill("2200");
     await page.getByRole("button", { name: "Save goals" }).click();
     await expect(page.getByText("Saved, from this week on.")).toBeVisible();
     await expect(day).toHaveText("2,200 calories left");

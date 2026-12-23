@@ -10,6 +10,7 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     environment: "node",
     testTimeout: 30_000,
+    hookTimeout: 30_000,
     // Lets tests replace Next.js's cookies inside the login library too.
     server: { deps: { inline: ["better-auth"] } },
     env: {

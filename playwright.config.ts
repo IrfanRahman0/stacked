@@ -19,6 +19,13 @@ export default defineConfig({
     extraHTTPHeaders: {
       "x-forwarded-for": `10.0.0.${process.env.TEST_WORKER_INDEX ?? 0}`,
     },
+    // Someone who was already asked for goals; goals-first.spec.ts tests that.
+    storageState: {
+      cookies: [],
+      origins: [
+        { origin: site, localStorage: [{ name: "goals-asked", value: "yes" }] },
+      ],
+    },
     channel: "chrome",
     trace: "retain-on-failure",
   },

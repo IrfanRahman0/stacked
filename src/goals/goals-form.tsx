@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState, useTransition } from "react";
+import { type FormEvent, useId, useState, useTransition } from "react";
 import { couldNotSave } from "@/could-not-save";
 import { glassMl, liters } from "@/water/liters";
 import { saveGoalsAction } from "./actions";
@@ -12,11 +12,21 @@ export function GoalsForm(props: {
   saved: boolean; // false while these are only the starting goals
 }) {
   const { date, goals, saved } = props;
+  const id = useId(); // the form can be on the page twice
+  const [shown, setShown] = useState(goals);
   const [calories, setCalories] = useState(goals.calories);
   const [waterMl, setWaterMl] = useState(goals.waterMl);
   const [pounds, setPounds] = useState(String(goals.pounds ?? ""));
   const [message, setMessage] = useState<{ error?: string }>();
   const [pending, startTransition] = useTransition();
+
+  // Goals saved in one form show in the other.
+  if (String(Object.values(goals)) !== String(Object.values(shown))) {
+    setShown(goals);
+    setCalories(goals.calories);
+    setWaterMl(goals.waterMl);
+    setPounds(String(goals.pounds ?? ""));
+  }
 
   function save(event: FormEvent) {
     event.preventDefault();
@@ -35,12 +45,12 @@ export function GoalsForm(props: {
     >
       {!saved && <p>Starting goals. Change them to yours.</p>}
       <div>
-        <label htmlFor="goal-calories">Calories a day</label>
-        <output htmlFor="goal-calories">
+        <label htmlFor={`${id}-calories`}>Calories a day</label>
+        <output htmlFor={`${id}-calories`}>
           {calories.toLocaleString("en-US")}
         </output>
         <input
-          id="goal-calories"
+          id={`${id}-calories`}
           type="range"
           data-move="wipe"
           min="1200"
@@ -51,12 +61,12 @@ export function GoalsForm(props: {
         />
       </div>
       <div>
-        <label htmlFor="goal-water">Water a day</label>
-        <output htmlFor="goal-water">
+        <label htmlFor={`${id}-water`}>Water a day</label>
+        <output htmlFor={`${id}-water`}>
           {liters(waterMl)} liters, {waterMl / glassMl} glasses
         </output>
         <input
-          id="goal-water"
+          id={`${id}-water`}
           type="range"
           data-move="wipe"
           min="1000"
@@ -68,9 +78,9 @@ export function GoalsForm(props: {
         />
       </div>
       <div>
-        <label htmlFor="goal-pounds">Goal weight in pounds (optional)</label>
+        <label htmlFor={`${id}-pounds`}>Goal weight in pounds (optional)</label>
         <input
-          id="goal-pounds"
+          id={`${id}-pounds`}
           type="number"
           inputMode="decimal"
           min="0.1"

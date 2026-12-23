@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/auth/current-user";
 import { formatDate, shiftDate } from "@/dates";
 import { getDb } from "@/db/client";
 import { getGoals, startingGoals } from "@/goals/goals";
+import { GoalsFirst } from "@/goals/goals-first";
 import { GoalsForm } from "@/goals/goals-form";
 import { WaterBar } from "@/water/water-bar";
 import { getWater } from "@/water/water";
@@ -72,6 +73,8 @@ async function loadDay(date: string) {
 
 export async function DayLog({ date }: { date: string }) {
   const { entries, goals, saved, week, water, usual } = await loadDay(date);
+  const user = await getCurrentUser();
+  const loggedIn = Boolean(user && !user.isGuest);
   const { calories, protein, carbs, fat } = total(entries);
   const picked = (await cookies()).get("food")?.value;
   const picture = isPicture(picked) ? picked : "burger";
@@ -105,13 +108,16 @@ export async function DayLog({ date }: { date: string }) {
           </p>
         </div>
         <FocusDay key={`focus ${date}`} />
+        {!saved && <GoalsFirst date={date} goals={goals} loggedIn={loggedIn} />}
 
         <FoodMotion key={date} picture={picture} left={left}>
           <div>
             <b className="big" data-left>
               {whole(Math.abs(left))}
             </b>
-            {left < 0 ? "over" : "left of"} {whole(goal)}
+            <p>
+              {left < 0 ? "over" : "left of"} {whole(goal)}
+            </p>
             <FoodPicker current={picture} entries={entries} goal={goal} />
           </div>
           <FoodPicture name={picture} entries={entries} goal={goal} />
