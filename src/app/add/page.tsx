@@ -7,7 +7,7 @@ import { isCalendarDate } from "@/dates";
 import { isMeal } from "@/food/entries";
 import { SearchResults } from "@/food/search-results";
 
-export const metadata: Metadata = { title: "Add food | Calorie Tracker" };
+export const metadata: Metadata = { title: "Add food | Stacked" };
 
 export default function AddPage({ searchParams }: PageProps<"/add">) {
   return (

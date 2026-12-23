@@ -1,4 +1,4 @@
-# Calorie Tracker: design
+# Stacked, a calorie tracker: design
 
 Status: approved 2026-12-22.
 

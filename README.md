@@ -1,4 +1,4 @@
-# Calorie Tracker
+# Stacked
 
 A calorie and macro tracker that draws your day as a food: every meal adds a layer to a burger, a slice to a pizza, or one of eight others.
 

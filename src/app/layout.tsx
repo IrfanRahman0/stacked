@@ -15,8 +15,8 @@ const headings = Sofia_Sans_Extra_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "Calorie Tracker",
-  description: "Track calories, macros and weekly goals",
+  title: "Stacked",
+  description: "A calorie tracker that stacks your day into a burger",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <script dangerouslySetInnerHTML={{ __html: applySavedStyle }} />
         <header className="top">
-          <Link href="/">Calorie tracker</Link>
+          <Link href="/">Stacked</Link>
           <StyleSwitch />
         </header>
         {children}

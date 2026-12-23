@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { AuthForm } from "@/auth/auth-form";
 import { SkipIfLoggedIn } from "@/auth/skip-if-logged-in";
 
-export const metadata: Metadata = { title: "Log in | Calorie Tracker" };
+export const metadata: Metadata = { title: "Log in | Stacked" };
 
 export default function LoginPage() {
   return (
