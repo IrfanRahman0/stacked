@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from "vitest";
 import { user } from "@/db/schema";
 import { testDb } from "@/db/test-db";
 import {
-  addEntry,
+  addEntry as saveEntry,
   changeQuantity,
   copyEntries,
   deleteEntry,
@@ -45,6 +45,11 @@ beforeEach(() =>
       ["u1", "u2"].map((id) => ({ id, name: id, email: `${id}@example.com` })),
     ),
 );
+/** Foods saved in the same millisecond have no order, so tests take a moment. */
+async function addEntry(...entry: Parameters<typeof saveEntry>) {
+  await saveEntry(...entry);
+  await new Promise((done) => setTimeout(done, 3));
+}
 const list = (userId = "u1", date = day) =>
   listEntries(getTestDb(), userId, date);
 
@@ -162,7 +167,9 @@ test("copying adds to the other day, in order, and replaces nothing", async () =
   const today = "2026-12-05";
   await addEntry(db, "u1", { ...egg, date: today });
   const names = ["Oats", "Milk", "Tea", "Jam", "Toast"];
-  for (const name of names) await addEntry(db, "u1", { ...banana, name });
+  for (const name of names) {
+    await addEntry(db, "u1", { ...banana, name });
+  }
   await addEntry(db, "u1", { ...egg, meal: "lunch" });
   await addEntry(db, "u2", { ...banana, name: "Not mine" });
 

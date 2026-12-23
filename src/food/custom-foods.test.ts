@@ -28,6 +28,8 @@ const rice = {
 };
 const save = (food = rice, userId = "u1", id?: string) =>
   saveCustomFood(getTestDb(), userId, food, id);
+/** Things saved in the same millisecond have no order, so tests take a moment. */
+const aMoment = () => new Promise((done) => setTimeout(done, 3));
 const list = (query?: string, userId = "u1") =>
   listCustomFoods(getTestDb(), userId, query);
 const names = async (query?: string) =>
@@ -63,8 +65,10 @@ test("refuses something that is not a food", () => {
 });
 
 test("lists the newest first, and finds every word in any form", async () => {
-  for (const name of ["Rice", "Berry pie", "Chicken rice bowl"])
+  for (const name of ["Rice", "Berry pie", "Chicken rice bowl"]) {
     await save({ ...rice, name });
+    await aMoment();
+  }
   expect(await names()).toEqual(["Chicken rice bowl", "Berry pie", "Rice"]);
   expect(await names("BERRIES")).toEqual(["Berry pie"]);
   expect(await names("rice bowl")).toEqual(["Chicken rice bowl"]);
