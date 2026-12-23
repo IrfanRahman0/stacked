@@ -43,6 +43,13 @@
       "when": 1797999389193,
       "tag": "0005_custom_foods",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798003932294,
+      "tag": "0006_limits",
+      "breakpoints": true
     }
   ]
 }

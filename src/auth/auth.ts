@@ -18,6 +18,17 @@ export function createAuth(db: Db) {
     trustedOrigins: ["http://localhost:3000", "http://127.0.0.1:3000"],
     // Otherwise the library skips this check in tests, hiding any mistake.
     advanced: { disableOriginCheck: false },
+    // In the database, because online several copies of the site run at once.
+    rateLimit: {
+      enabled: true,
+      storage: "database",
+      customRules: {
+        "/sign-in/email": { window: 60, max: 5 },
+        "/sign-up/email": { window: 60, max: 5 },
+        // Pages make guests themselves, in userIdForSave.
+        "/sign-in/anonymous": { window: 3600, max: 10 },
+      },
+    },
     telemetry: { enabled: false },
     plugins: [
       anonymous({

@@ -15,6 +15,10 @@ export default defineConfig({
   use: {
     ...devices["Pixel 7"],
     baseURL: site,
+    // Each worker is another visitor, or together they'd reach the limits.
+    extraHTTPHeaders: {
+      "x-forwarded-for": `10.0.0.${process.env.TEST_WORKER_INDEX ?? 0}`,
+    },
     channel: "chrome",
     trace: "retain-on-failure",
   },

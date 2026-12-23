@@ -30,9 +30,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       }
       setError(errorMessage(result.error));
     } catch {
-      setError(
-        "Can't reach the site. Check that it is running, then try again.",
-      );
+      setError("Can't reach the site. Check your connection, then try again.");
     }
     setPending(false);
   }

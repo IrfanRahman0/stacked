@@ -23,6 +23,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 const cookie = vi.hoisted(() => ({ food: undefined as string | undefined }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => cookie.food && { value: cookie.food } }),
+  headers: async () => new Headers(),
 }));
 vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("./usda", async (original) => ({
@@ -310,4 +311,15 @@ test("the calorie burn says what it needs, then shows", async () => {
       pounds,
     });
   expect(await html()).toContain("You burn about 2,500 calories a day");
+});
+
+test("after too many searches, foods are no longer looked up", async () => {
+  vi.mocked(searchFoods).mockClear().mockResolvedValue({ ok: true, foods: [] });
+  for (let i = 0; i < 59; i++) await results("banana");
+  const parts = parseMealText("2 eggs and a banana")!;
+  const meal = await MealResults({ parts, date, meal: "lunch" });
+  const html = renderToStaticMarkup(meal);
+  expect(html).toContain("That&#x27;s a lot of searches.");
+  expect(await results("banana")).toContain("That&#x27;s a lot of searches.");
+  expect(searchFoods).toHaveBeenCalledTimes(59);
 });

@@ -1,10 +1,12 @@
 import { connection } from "next/server";
 import { getCurrentUser } from "@/auth/current-user";
 import { getDb } from "@/db/client";
+import { allowVisitor } from "@/limits";
 import { listCustomFoods } from "./custom-foods";
 import type { Meal } from "./entries";
 import { MealForm } from "./meal-form";
 import type { MealPart } from "./meal-text";
+import { TooManySearches } from "./search-results";
 import { type Food, searchFoods, simplify } from "./usda";
 
 /** Finds every food in a typed meal, for the user to check. */
@@ -15,6 +17,8 @@ export async function MealResults(props: {
 }) {
   const { parts, date, meal } = props;
   await connection(); // only search for a real visit, never ahead of time
+  // Every food in the meal is a search of its own.
+  if (!(await allowVisitor("search", parts.length))) return <TooManySearches />;
   const user = await getCurrentUser();
   const own = user ? await listCustomFoods(await getDb(), user.id) : [];
   const found = await Promise.all(

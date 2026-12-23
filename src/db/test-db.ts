@@ -12,7 +12,7 @@ export function testDb() {
   });
   beforeEach(async () => {
     // cascade also empties every table that belongs to a user
-    await db.execute(sql`truncate "user", verification cascade`);
+    await db.execute(sql`truncate "user", verification, rate_limit cascade`);
   });
   afterAll(() => db.$client.close());
   return () => db;

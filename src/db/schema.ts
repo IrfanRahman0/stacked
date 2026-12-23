@@ -1,4 +1,5 @@
 import {
+  bigint,
   boolean,
   date,
   doublePrecision,
@@ -12,7 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-// The next four tables belong to Better Auth, which decides their columns.
+// The next five tables belong to Better Auth, which decides their columns.
 export const user = pgTable("user", {
   id: text().primaryKey(),
   name: text().notNull(),
@@ -62,6 +63,14 @@ export const verification = pgTable("verification", {
   expiresAt: timestamp("expires_at").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+/** How often an address did something lately. Also used by src/limits.ts. */
+export const rateLimit = pgTable("rate_limit", {
+  id: text().primaryKey(),
+  key: text().notNull().unique(),
+  count: integer().notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
 });
 
 // Tables from here on hold what users save. Each one needs:
