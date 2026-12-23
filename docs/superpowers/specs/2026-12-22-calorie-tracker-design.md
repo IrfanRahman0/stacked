@@ -84,7 +84,7 @@ From several previews, the user picked a black front page with bright colors, a 
   - Midnight gold: #000814, #001d3d, #003566, #ffc300, #ffd60a, plus two lighter blues to tell meals apart.
 - Each meal has its own picture in its meal color: a fried egg for breakfast, a noodle bowl for lunch, a plate with fork and knife for dinner, an apple for snacks.
 - New food drops in and lands softly, and layers above it slide to make room.
-- Each piece arrives once, in its own simple way: headings rise, meal shapes roll in, the pie sweeps open, bars grow, the weight line draws itself, numbers count up. Nothing moves for people who ask their device for less motion.
+- Each piece arrives in its own simple way, and plays again every time it scrolls back into view, up or down. The food at the top also builds again: headings rise, meal shapes roll in, the pie sweeps open, bars grow, the weight line draws itself, numbers count up. Nothing moves for people who ask their device for less motion.
 
 Ideas behind it:
 - Example they like: loopsii.com. Light grey page, thin black lines, large bold headings, and a grid of flat shapes (circles, arches, triangles, leaves) in light blue, sage, lime, coral and soft orange. Take the feel, not their logo or exact artwork.
@@ -108,6 +108,7 @@ Set and change the daily calories, water and goal weight, and see progress towar
 - Your real calorie burn: worked out from logged food and weight change over a few weeks.
 - Flexible week: after a high day, show how the week still adds up, never suggesting an unsafely low day.
 - Day art: each logged day makes its own small pattern of shapes, building a poster over the year.
+  - Proposed, not confirmed: one shape per day, colored by the meal with the most calories; an empty square is a day not logged. The section needs that explanation and a color key on the page.
 - Type a meal: "2 eggs and a banana" finds both foods, to check before saving.
 
 ### Water (asked for 2026-12-22)
