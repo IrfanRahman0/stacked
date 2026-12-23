@@ -14,6 +14,8 @@ npm run dev
 
 `npm run setup` creates `.env.local` with a random secret that signs login cookies. Keep that file private.
 
+Food search needs a free [USDA key](https://fdc.nal.usda.gov/api-key-signup.html). Add it to `.env.local` as `USDA_API_KEY=your-key`.
+
 Open http://localhost:3000. The site is only reachable from this computer.
 
 ## Check it
