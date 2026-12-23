@@ -40,7 +40,7 @@ export function AddFoodForm(props: { food: Food; date: string; meal: Meal }) {
   return (
     <li>
       <form onSubmit={add}>
-        <strong>{name}</strong>{" "}
+        <strong>{name}</strong>
         <input
           type="number"
           inputMode="decimal"
@@ -67,8 +67,17 @@ export function AddFoodForm(props: { food: Food; date: string; meal: Meal }) {
             </option>
           ))}
         </select>{" "}
-        {Math.round(serving.nutrition.calories * Number(quantity))} calories{" "}
-        <button disabled={pending} aria-label={`Add ${name}`}>
+        <span>
+          {Math.round(
+            serving.nutrition.calories * Number(quantity),
+          ).toLocaleString("en-US")}{" "}
+          calories
+        </span>
+        <button
+          className="button"
+          disabled={pending}
+          aria-label={`Add ${name}`}
+        >
           {pending ? "Adding…" : "Add"}
         </button>
         <span role="alert">{error}</span>

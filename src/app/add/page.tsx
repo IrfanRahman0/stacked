@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Add food | Calorie Tracker" };
 
 export default function AddPage({ searchParams }: PageProps<"/add">) {
   return (
-    <main>
+    <main className="plain">
       <Suspense fallback={<p>Loading…</p>}>
         <AddFood searchParams={searchParams} />
       </Suspense>
@@ -29,8 +29,10 @@ async function AddFood({
   return (
     <>
       <h1>Add to {meal}</h1>
-      <Link href={`/?date=${date}`}>Back to the day</Link>
-      <Form action="/add">
+      <p>
+        <Link href={`/?date=${date}`}>Back to the day</Link>
+      </p>
+      <Form action="/add" className="search">
         <input type="hidden" name="date" value={date} />
         <input type="hidden" name="meal" value={meal} />
         <label htmlFor="q">Search for a food</label>{" "}
@@ -44,7 +46,7 @@ async function AddFood({
           defaultValue={query}
           key={query}
         />{" "}
-        <button>Search</button>
+        <button className="button">Search</button>
       </Form>
       {query && (
         <Suspense key={query} fallback={<p role="status">Searching…</p>}>

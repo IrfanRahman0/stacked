@@ -20,7 +20,7 @@ export async function SearchResults(props: {
   if (result.foods.length === 0)
     return <p role="status">{`No foods found for “${query}”.`}</p>;
   return (
-    <ul>
+    <ul className="results">
       {result.foods.map((food) => (
         <AddFoodForm key={food.id} food={food} date={date} meal={meal} />
       ))}

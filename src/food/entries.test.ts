@@ -126,9 +126,12 @@ test.each([
   expect(parseEntry({ ...banana, ...change })).toBeNull();
 });
 
-test.each([null, undefined, "text", 5, []])("refuses %j as an entry", (input) => {
-  expect(parseEntry(input)).toBeNull();
-});
+test.each([null, undefined, "text", 5, []])(
+  "refuses %j as an entry",
+  (input) => {
+    expect(parseEntry(input)).toBeNull();
+  },
+);
 
 test("keeps only the fields it knows, so nobody can pick a user or id", () => {
   expect(parseEntry({ ...banana, userId: "u2", id: "x" })).toEqual(banana);

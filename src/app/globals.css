@@ -143,6 +143,67 @@ main select {
   margin-top: 0.5rem;
 }
 
+/* Search, log in and sign up */
+.plain {
+  max-width: 60rem;
+  padding: 1.5rem clamp(1rem, 3vw, 2.75rem) 6rem;
+}
+.plain h1 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(3.6rem, 8vw, 6.5rem);
+}
+.plain a {
+  display: inline-block;
+  padding-block: 0.6rem;
+  text-decoration: underline;
+}
+.plain form {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.plain label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+.plain p > input {
+  width: 24rem;
+}
+.plain .search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.search label {
+  width: 100%;
+  margin: 0;
+}
+.search input {
+  flex: 1 1 14rem;
+}
+.results li {
+  border-top: 1px solid var(--line);
+}
+.results form {
+  grid-template-columns: 7rem minmax(0, 1fr) 7.5rem auto;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+.results strong,
+.results [role="alert"] {
+  grid-column: 1 / -1;
+}
+.results input,
+.results select {
+  width: 100%;
+}
+.results span:not([role="alert"]) {
+  justify-self: end;
+}
+
 /* Sections */
 section {
   padding: clamp(2.75rem, 6vw, 5rem) clamp(1rem, 3vw, 2.75rem);
@@ -610,6 +671,15 @@ section > details > summary {
 }
 
 @media (max-width: 760px) {
+  .results form {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+  .results span:not([role="alert"]) {
+    justify-self: start;
+  }
+  .results .button {
+    justify-self: end;
+  }
   .pie {
     grid-template-columns: 1fr;
   }

@@ -53,7 +53,9 @@ test("adds a food for the current user, whatever user the browser names", async 
 });
 
 test("bad input shows an error and creates no guest", async () => {
-  expect(await addEntryAction({ ...banana, quantity: "0" })).toEqual(amountError);
+  expect(await addEntryAction({ ...banana, quantity: "0" })).toEqual(
+    amountError,
+  );
   expect(userIdForSave).not.toHaveBeenCalled();
   expect(await all()).toEqual([]);
 });

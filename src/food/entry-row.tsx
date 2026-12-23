@@ -51,10 +51,15 @@ export function EntryRow({ entry }: { entry: Entry }) {
             aria-label={`Amount of ${label}`}
           />{" "}
           {byAmount ? entry.serving : `× ${entry.serving}`}{" "}
-          <button disabled={pending} aria-label={`Update ${label}`}>
+          <button
+            className="button"
+            disabled={pending}
+            aria-label={`Update ${label}`}
+          >
             Update
           </button>{" "}
           <button
+            className="button"
             name="do"
             value="delete"
             formNoValidate

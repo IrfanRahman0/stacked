@@ -30,7 +30,9 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       }
       setError(errorMessage(result.error));
     } catch {
-      setError("Can't reach the site. Check that it is running, then try again.");
+      setError(
+        "Can't reach the site. Check that it is running, then try again.",
+      );
     }
     setPending(false);
   }
@@ -69,7 +71,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           required
         />
       </p>
-      <button disabled={pending}>
+      <button className="button" disabled={pending}>
         {pending ? "Please wait…" : signingUp ? "Sign up" : "Log in"}
       </button>
       <p role="alert">{error}</p>

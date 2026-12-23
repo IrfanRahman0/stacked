@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Sign up | Calorie Tracker" };
 
 export default function SignupPage() {
   return (
-    <main>
+    <main className="plain">
       <Suspense>
         <SkipIfLoggedIn />
       </Suspense>

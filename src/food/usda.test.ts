@@ -10,7 +10,9 @@ const logged = vi.spyOn(console, "error");
 function answerWith(name: keyof typeof examples) {
   request.mockImplementation(async (_url, init) => {
     const survey = String(init?.body).includes("Survey");
-    return Response.json({ foods: examples[name][survey ? "survey" : "branded"] });
+    return Response.json({
+      foods: examples[name][survey ? "survey" : "branded"],
+    });
   });
 }
 
@@ -81,7 +83,9 @@ test.each([
     description,
   }));
   request.mockImplementation(async (_url, init) =>
-    Response.json({ foods: String(init?.body).includes("Survey") ? survey : [] }),
+    Response.json({
+      foods: String(init?.body).includes("Survey") ? survey : [],
+    }),
   );
   expect((await search(query))[0].name).toBe(name);
 });
@@ -91,7 +95,10 @@ test("a food with missing numbers is left out without breaking the search", asyn
   const empty = food.foodNutrients.map((n) => ({ ...n, value: null }));
   request.mockImplementation(async () =>
     Response.json({
-      foods: [{ ...food, foodNutrients: undefined }, { ...food, foodNutrients: empty }],
+      foods: [
+        { ...food, foodNutrients: undefined },
+        { ...food, foodNutrients: empty },
+      ],
     }),
   );
   expect(await search("banana")).toEqual([]);
@@ -142,20 +149,26 @@ test("the key is sent as a header and is not in the address", async () => {
   }
 });
 
-test.each(["", "  ", "a".repeat(101)])("does not ask USDA about %j", async (query) => {
-  expect(await search(query)).toEqual([]);
-  expect(request).not.toHaveBeenCalled();
-});
+test.each(["", "  ", "a".repeat(101)])(
+  "does not ask USDA about %j",
+  async (query) => {
+    expect(await search(query)).toEqual([]);
+    expect(request).not.toHaveBeenCalled();
+  },
+);
 
 test("a search USDA rejects as invalid has no results", async () => {
   request.mockImplementation(async () => new Response("{}", { status: 400 }));
   expect(await search('"')).toEqual([]);
 });
 
-test.each([403, 429, 500])("USDA answering %i means unavailable", async (status) => {
-  request.mockImplementation(async () => new Response("", { status }));
-  expect(await searchFoods("banana")).toEqual({ ok: false });
-});
+test.each([403, 429, 500])(
+  "USDA answering %i means unavailable",
+  async (status) => {
+    request.mockImplementation(async () => new Response("", { status }));
+    expect(await searchFoods("banana")).toEqual({ ok: false });
+  },
+);
 
 test("no connection or no key means unavailable, without logging the key", async () => {
   request.mockRejectedValue(new TypeError("fetch failed"));
