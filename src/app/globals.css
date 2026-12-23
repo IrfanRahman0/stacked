@@ -55,19 +55,15 @@ button {
 .styles button {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 0.6rem;
 }
 .styles i {
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 50%;
   box-shadow: 0 0 0 1px var(--ink);
-}
-.styles [aria-pressed="true"] {
-  font-weight: 800;
 }
 .styles [aria-pressed="true"] i {
   box-shadow:
@@ -87,13 +83,6 @@ button {
     width: 100%;
     justify-content: space-between;
     margin-inline: -0.6rem;
-  }
-  .styles span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 }
 .top > a {

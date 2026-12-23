@@ -218,4 +218,4 @@ File layout, component structure, exact page addresses, chart library, and the w
 
 ## Text and links (chosen 2026-12-22)
 
-Text is Inter Tight, semibold or bolder everywhere. Nothing is underlined, not even on hover: links are bubbles or plain bold text. Sign up and Log in are solid bubbles in the top bar. The warning that a guest's data is only in this browser was removed on request.
+Text is Inter Tight, semibold or bolder everywhere. Nothing is underlined, not even on hover: links are bubbles or plain bold text. Sign up and Log in are solid bubbles in the top bar. The style switch is four circles without names; the names are kept for screen readers and on hover. The warning that a guest's data is only in this browser was removed on request.

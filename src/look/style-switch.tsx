@@ -32,6 +32,8 @@ export function StyleSwitch() {
         <button
           key={id}
           type="button"
+          aria-label={name}
+          title={name}
           aria-pressed={id === current}
           onClick={() => choose(id)}
         >
@@ -40,7 +42,6 @@ export function StyleSwitch() {
               background: `linear-gradient(135deg, ${left} 50%, ${right} 50%)`,
             }}
           />
-          <span>{name}</span>
         </button>
       ))}
     </div>
