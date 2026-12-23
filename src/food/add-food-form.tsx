@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState, useTransition } from "react";
+import { type FormEvent, type ReactNode, useState, useTransition } from "react";
 import { couldNotSave } from "@/could-not-save";
 import { addEntryAction } from "./actions";
 import type { Meal } from "./entries";
@@ -10,7 +10,12 @@ import type { Food, Serving } from "./usda";
 const usualQuantity = ({ label }: Serving) =>
   label === "g" || label === "ml" ? "100" : "1";
 
-export function AddFoodForm(props: { food: Food; date: string; meal: Meal }) {
+export function AddFoodForm(props: {
+  food: Food;
+  date: string;
+  meal: Meal;
+  children?: ReactNode;
+}) {
   const { food, date, meal } = props;
   const router = useRouter();
   const [chosen, setChosen] = useState(0);
@@ -82,6 +87,7 @@ export function AddFoodForm(props: { food: Food; date: string; meal: Meal }) {
         </button>
         <span role="alert">{error}</span>
       </form>
+      {props.children}
     </li>
   );
 }

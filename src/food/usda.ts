@@ -7,7 +7,7 @@ export type Nutrition = {
 /** `nutrition` is for one of this serving: one banana, one cup, one gram. */
 export type Serving = { label: string; nutrition: Nutrition };
 export type Food = {
-  id: number;
+  id: number | string; // USDA's number, or our own id for a saved food
   name: string;
   brand: string | null;
   servings: Serving[];
@@ -99,7 +99,7 @@ function rank(foods: UsdaFood[], query: string) {
 }
 
 /** Lowercase words with one ending, so "Berries" matches "berry". */
-const simplify = (text: string) =>
+export const simplify = (text: string) =>
   (text.toLowerCase().match(/[\p{L}\d]+/gu) ?? [])
     .map((word) =>
       word.replace(/(?<=o|x|sh|ch)es$|(?<!s)s$/, "").replace(/(ie|y)$/, "i"),

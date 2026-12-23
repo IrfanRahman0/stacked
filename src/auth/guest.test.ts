@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { beforeEach, expect, test, vi } from "vitest";
 import { user, weights } from "@/db/schema";
 import { testDb } from "@/db/test-db";
+import { listCustomFoods, saveCustomFood } from "@/food/custom-foods";
 import { addEntry, listEntries, type NewEntry } from "@/food/entries";
 import { getGoals, saveGoals } from "@/goals/goals";
 import { addWater, getWater } from "@/water/water";
@@ -73,6 +74,21 @@ test("foods from the same day are kept from both", async () => {
 
   const names = (await listEntries(db, id, toast.date)).map((e) => e.name);
   expect(names).toEqual(["Toast", "Jam"]);
+});
+
+test("saved foods are kept from both", async () => {
+  const db = getTestDb();
+  const { name, serving, calories, protein, carbs, fat } = toast;
+  const food = { name, serving, calories, protein, carbs, fat };
+  const { id } = await signIn("/sign-up/email", ada);
+  await saveCustomFood(db, id, food);
+  const guest = await newGuest();
+  await saveCustomFood(db, guest.id, { ...food, name: "Jam" });
+
+  await signIn("/sign-in/email", ada, guest.cookie);
+
+  const names = (await listCustomFoods(db, id)).map((food) => food.name);
+  expect(names).toEqual(["Jam", "Toast"]);
 });
 
 test("the account's number wins when both have the same day", async () => {
@@ -183,6 +199,15 @@ test("every table that belongs to a user is covered by the move", async () => {
   const addRow: Record<string, (userId: string) => Promise<unknown>> = {
     weights: (userId) => saveWeight(db, userId, day1),
     food_entries: (userId) => addEntry(db, userId, toast),
+    custom_foods: (userId) =>
+      saveCustomFood(db, userId, {
+        name: "Jam",
+        serving: "1 jar",
+        calories: 900,
+        protein: 0,
+        carbs: 220,
+        fat: 0,
+      }),
     goals: (userId) => saveGoals(db, userId, day1.date, goals),
     water: (userId) => addWater(db, userId, day1.date, 250),
   };

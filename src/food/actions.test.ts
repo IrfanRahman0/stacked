@@ -2,12 +2,15 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { getCurrentUser } from "@/auth/current-user";
 import { userIdForSave } from "@/auth/user-for-save";
 import { getDb } from "@/db/client";
-import { foodEntries, user } from "@/db/schema";
+import { customFoods, foodEntries, user } from "@/db/schema";
 import { testDb } from "@/db/test-db";
 import {
   addEntryAction,
   changeQuantityAction,
+  deleteCustomFoodAction,
   deleteEntryAction,
+  saveCustomFoodAction,
+  saveMealAction,
 } from "./actions";
 
 // Creating guests is tested with the weight form, which uses the same function.
@@ -21,6 +24,7 @@ vi.mock("@/db/client", async (original) => ({
 
 const getTestDb = testDb();
 const all = () => getTestDb().select().from(foodEntries);
+const saved = () => getTestDb().select().from(customFoods);
 const banana = {
   date: "2026-12-01",
   meal: "breakfast",
@@ -86,4 +90,76 @@ test("a visitor can't change or delete anything, and no guest is created", async
   await deleteEntryAction(id);
   expect(await all()).toMatchObject([{ quantity: 2 }]);
   expect(userIdForSave).not.toHaveBeenCalled();
+});
+
+const rice = {
+  name: "Mom's rice",
+  serving: "1 bowl",
+  calories: "350",
+  protein: "",
+  carbs: "",
+  fat: "",
+};
+const foodError = {
+  error: "Give it a name, a serving and calories from 0 to 10,000.",
+};
+
+test("saves, changes and deletes the user's own food", async () => {
+  expect(await saveCustomFoodAction({ ...rice, userId: "u2" })).toEqual({});
+  const [food] = await saved();
+  expect(food).toMatchObject({ userId: "u1", calories: 350, protein: 0 });
+  await saveCustomFoodAction({ ...rice, calories: "400" }, food.id);
+  expect(await saved()).toMatchObject([{ id: food.id, calories: 400 }]);
+  await deleteCustomFoodAction(food.id);
+  expect(await saved()).toEqual([]);
+});
+
+test("a food without calories shows an error and creates no guest", async () => {
+  expect(await saveCustomFoodAction({ ...rice, calories: "" })).toEqual(
+    foodError,
+  );
+  expect(userIdForSave).not.toHaveBeenCalled();
+  expect(await saved()).toEqual([]);
+});
+
+test("too much protein, carbs or fat is not blamed on the calories", async () => {
+  expect(await saveCustomFoodAction({ ...rice, carbs: "1001" })).toEqual({
+    error: "Protein, carbs and fat go from 0 to 1,000 g.",
+  });
+});
+
+test("a visitor can't change or delete a food", async () => {
+  await saveCustomFoodAction(rice);
+  const [{ id }] = await saved();
+  vi.mocked(getCurrentUser).mockResolvedValue(null);
+  await saveCustomFoodAction({ ...rice, name: "Stolen" }, id);
+  await deleteCustomFoodAction(id);
+  expect(await saved()).toMatchObject([{ name: "Mom's rice" }]);
+});
+
+test("saves a logged meal as one food, with only that meal's foods", async () => {
+  await addEntryAction({ ...banana, calories: 100, protein: 2 });
+  await addEntryAction({ ...banana, quantity: 1, calories: 50, protein: 3 });
+  await addEntryAction({ ...banana, meal: "lunch" });
+  expect(await saveMealAction(banana.date, "breakfast", " Usual ")).toEqual({});
+  expect(await saved()).toMatchObject([
+    { name: "Usual", serving: "1 meal", calories: 250, protein: 7 },
+  ]);
+});
+
+test("a meal that can't be saved says why", async () => {
+  expect(await saveMealAction(banana.date, "breakfast", "Usual")).toEqual({
+    error: "Log some food first.",
+  });
+  await addEntryAction({ ...banana, quantity: 9000 });
+  expect(await saveMealAction(banana.date, "breakfast", " ")).toEqual({
+    error: "Give the meal a name.",
+  });
+  expect(await saveMealAction(banana.date, "breakfast", "Usual")).toEqual({
+    error: "This meal's numbers can't be saved.",
+  });
+  expect(await saveMealAction("someday", "brunch", "Usual")).toEqual({
+    error: "Log some food first.",
+  });
+  expect(await saved()).toEqual([]);
 });

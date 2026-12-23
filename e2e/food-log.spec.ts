@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { addBanana } from "./helpers";
 
-// Counts searches by asking the stand-in for USDA.
-const searches = async () =>
-  Number(await (await fetch("http://127.0.0.1:3101/count")).text());
+// Asks the stand-in for USDA. Only counts these words, as other tests search too.
+const searches = async (words: string): Promise<number> => {
+  const all = await fetch("http://127.0.0.1:3101/searches");
+  return (await all.json()).filter((query: string) => query === words).length;
+};
 
 for (const [size, width] of [
   ["computer", 1280],
@@ -68,7 +70,7 @@ for (const [size, width] of [
 
     await page.getByRole("link", { name: "Sign up" }).click();
     await nothingSticksOut();
-    await page.getByLabel("Name").fill("Ada");
+    await page.getByRole("textbox", { name: "Name" }).fill("Ada");
     await page.getByLabel("Email").fill(`ada-${size}@example.com`);
     await page.getByLabel("Password").fill("only-for-this-test");
     await page.getByRole("button", { name: "Sign up" }).click();
@@ -89,15 +91,17 @@ for (const [size, width] of [
     await expect(day).toHaveText("1,956 calories left");
 
     await page.getByRole("link", { name: "Add food to lunch" }).click();
-    await page.getByLabel("Search for a food").fill("banana");
+    const words = `banana ${size}`;
+    await page.getByLabel("Search for a food").fill(words);
     await page.keyboard.press("Enter");
     const add = page.getByRole("button", { name: "Add Banana, raw" });
     await expect(add).toBeVisible();
     await nothingSticksOut();
-    const before = await searches();
+    const before = await searches(words);
+    expect(before).toBeGreaterThan(0);
     await add.click();
     await expect(day).toHaveText("1,833 calories left");
-    expect(await searches()).toBe(before); // adding must not search again
+    expect(await searches(words)).toBe(before); // adding must not search again
 
     for (const meal of ["breakfast", "lunch"]) {
       const button = page.getByRole("button", {

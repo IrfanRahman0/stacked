@@ -15,6 +15,7 @@ import { MealIcon } from "./meal-icon";
 import { FoodMotion } from "./pictures/food-motion";
 import { FoodPicker } from "./pictures/food-picker";
 import { FoodPicture, isPicture, pictures } from "./pictures/food-picture";
+import { SaveMeal } from "./save-meal";
 import { SharePie } from "./share-pie";
 import { WeekChart } from "./week-chart";
 
@@ -173,12 +174,16 @@ export async function DayLog({ date }: { date: string }) {
                       <EntryRow key={entry.id} entry={entry} />
                     ))}
                 </ul>
-                <Link
-                  className="button"
-                  href={`/add?date=${date}&meal=${meal}`}
-                >
-                  Add food to {meal}
-                </Link>
+                <div className="buttons">
+                  <Link
+                    className="button"
+                    href={`/add?date=${date}&meal=${meal}`}
+                  >
+                    Add food to {meal}
+                  </Link>
+                  {entries.filter((entry) => entry.meal === meal).length >
+                    1 && <SaveMeal date={date} meal={meal} />}
+                </div>
               </div>
             </div>
           ))}

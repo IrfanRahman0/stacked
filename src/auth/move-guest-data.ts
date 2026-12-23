@@ -1,6 +1,13 @@
 import { and, eq, notInArray } from "drizzle-orm";
 import type { Db } from "@/db/client";
-import { foodEntries, goals, user, water, weights } from "@/db/schema";
+import {
+  customFoods,
+  foodEntries,
+  goals,
+  user,
+  water,
+  weights,
+} from "@/db/schema";
 
 /** Moves a guest's data to an account and deletes the guest: all of it, or nothing. */
 export async function moveGuestData(
@@ -14,6 +21,10 @@ export async function moveGuestData(
       .update(foodEntries)
       .set({ userId: accountId })
       .where(eq(foodEntries.userId, guestId));
+    await tx
+      .update(customFoods)
+      .set({ userId: accountId })
+      .where(eq(customFoods.userId, guestId));
     // One weight per day, so days the account already has keep its number.
     const accountDays = tx
       .select({ date: weights.date })

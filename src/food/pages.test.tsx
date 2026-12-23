@@ -87,6 +87,16 @@ test("the day shows its foods and totals", async () => {
   expect(html).not.toContain("Nothing logged yet.");
 });
 
+test("a meal can be saved once it has two foods", async () => {
+  await logIn();
+  await eat(100);
+  expect(await day()).not.toContain("Save as a meal");
+  await eat(100, { meal: "lunch" });
+  expect(await day()).not.toContain("Save as a meal");
+  await eat(100);
+  expect((await day()).split(">Save as a meal<")).toHaveLength(2);
+});
+
 test("a new visitor sees the page with the starting goals", async () => {
   const html = text(await day());
   expect(html).toContain("2,000 calories left");

@@ -51,14 +51,14 @@ export function parseEntry(input: unknown): NewEntry | null {
 }
 
 /** A number, or text holding one, from 0 to max. */
-function parseNumber(input: unknown, max: number): number | null {
+export function parseNumber(input: unknown, max: number): number | null {
   if (typeof input === "string" ? !input.trim() : typeof input !== "number")
     return null;
   const number = Number(input);
   return number >= 0 && number <= max ? number : null;
 }
 
-const isShortText = (value: unknown): value is string =>
+export const isShortText = (value: unknown): value is string =>
   typeof value === "string" && value.trim() !== "" && value.length <= 300;
 
 export async function addEntry(db: Db, userId: string, entry: NewEntry) {
@@ -128,7 +128,7 @@ export async function deleteEntry(db: Db, userId: string, id: string) {
 const ownEntry = (userId: string, id: string) =>
   and(eq(foodEntries.id, id), eq(foodEntries.userId, userId));
 
-const isId = (id: unknown) =>
+export const isId = (id: unknown) =>
   typeof id === "string" && /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/.test(id);
 
 export function total(entries: Entry[]): Nutrition {

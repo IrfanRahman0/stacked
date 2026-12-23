@@ -103,6 +103,26 @@ export const foodEntries = pgTable(
   (table) => [index().on(table.userId, table.date)],
 );
 
+/** Foods and meals people save for themselves. */
+export const customFoods = pgTable(
+  "custom_foods",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    name: text().notNull(),
+    serving: text().notNull(),
+    // For one serving
+    calories: doublePrecision().notNull(),
+    protein: doublePrecision().notNull(),
+    carbs: doublePrecision().notNull(),
+    fat: doublePrecision().notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [index().on(table.userId)],
+);
+
 export const goals = pgTable(
   "goals",
   {

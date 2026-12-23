@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { isCalendarDate } from "@/dates";
 import { isMeal } from "@/food/entries";
+import { OwnFoods } from "@/food/own-foods";
 import { SearchResults } from "@/food/search-results";
 
 export const metadata: Metadata = { title: "Add food | Stacked" };
@@ -50,6 +51,9 @@ async function AddFood({
         />{" "}
         <button className="button">Search</button>
       </Form>
+      <Suspense>
+        <OwnFoods query={query} date={date} meal={meal} />
+      </Suspense>
       {query && (
         <Suspense key={query} fallback={<p role="status">Searching…</p>}>
           <SearchResults query={query} date={date} meal={meal} />

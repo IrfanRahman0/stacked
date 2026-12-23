@@ -18,7 +18,9 @@ export async function SearchResults(props: {
       </p>
     );
   if (result.foods.length === 0)
-    return <p role="status">{`No foods found for “${query}”.`}</p>;
+    return (
+      <p role="status">{`No foods found for “${query}”. You can add your own above.`}</p>
+    );
   return (
     <ul className="results">
       {result.foods.map((food) => (

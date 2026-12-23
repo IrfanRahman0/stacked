@@ -239,6 +239,50 @@ main select {
   justify-self: end;
 }
 
+/* Foods people add themselves */
+summary {
+  cursor: pointer;
+}
+summary.button::marker {
+  content: "";
+}
+#own-foods {
+  outline: none;
+  margin-block: 1.5rem;
+}
+.plain h2 {
+  margin-bottom: 0.75rem;
+  font-size: 3rem;
+}
+.results li > details {
+  padding-bottom: 0.75rem;
+}
+.results li > details > summary {
+  width: fit-content;
+  padding-block: 0.6rem;
+}
+.plain .own-food {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  justify-items: stretch;
+  align-items: end;
+  max-width: 44rem;
+}
+.own-food p {
+  grid-column: span 2;
+}
+.own-food p:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+.own-food .wide {
+  grid-column: 1 / -1;
+}
+.own-food .wide:empty {
+  display: none;
+}
+.plain .own-food input {
+  width: 100%;
+}
+
 /* Sections */
 section {
   padding: clamp(2.75rem, 6vw, 5rem) clamp(1rem, 3vw, 2.75rem);
@@ -535,7 +579,7 @@ dialog::backdrop {
 .meal li {
   border-top: 1px solid var(--line);
 }
-.meal summary {
+.meal li summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -544,15 +588,15 @@ dialog::backdrop {
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-.meal summary::before {
+.meal li summary::before {
   content: "›";
   font-size: 1.4rem;
   transition: rotate 0.2s;
 }
-.meal [open] summary::before {
+.meal li [open] summary::before {
   rotate: 90deg;
 }
-.meal summary span {
+.meal li summary span {
   margin-left: auto;
 }
 .meal form {
@@ -565,8 +609,17 @@ dialog::backdrop {
 .meal form input {
   width: 7rem;
 }
-.meal a {
+.meal .buttons {
   margin-block: 0.4rem;
+}
+.meal .buttons [open] {
+  width: 100%;
+}
+.meal .buttons form {
+  padding-block: 0.6rem;
+}
+.meal .buttons input {
+  width: 18rem;
 }
 
 /* Where it came from */

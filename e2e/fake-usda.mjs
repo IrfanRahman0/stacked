@@ -6,13 +6,18 @@ const { banana } = JSON.parse(
   readFileSync("src/food/usda-example.json", "utf8"),
 );
 
-let searches = 0;
+const searches = [];
 createServer(async (request, response) => {
-  if (request.url === "/count") return response.end(String(searches));
-  searches++;
+  if (request.url === "/searches")
+    return response.end(JSON.stringify(searches));
   let body = "";
   for await (const chunk of request) body += chunk;
-  const foods = body.includes("Survey") ? banana.survey : banana.branded;
+  searches.push(JSON.parse(body).query);
+  const foods = body.includes("zzz")
+    ? []
+    : body.includes("Survey")
+      ? banana.survey
+      : banana.branded;
   response.setHeader("content-type", "application/json");
   response.end(JSON.stringify({ foods }));
 }).listen(3101, "127.0.0.1");
