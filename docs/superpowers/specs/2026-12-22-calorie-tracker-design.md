@@ -81,6 +81,19 @@ Example: 14,000 a week is 2,000 a day. Monday is on target and Tuesday is 300 ov
 - A daily bar showing calories against the day's target, with protein, fat and carbs in grams under it.
 - A weekly bar alongside it, showing calories against the week's target.
 
+### Page sections (agreed 2026-12-22)
+Front page: daily, weekly and water bars, and the shapes for adding meals. Then, scrolling down: today's meals; protein, fat and carbs as a pie chart; goals; the week; weight; habits (days logged, streak, most eaten); monthly averages. Quick to open, with no loading screen. Sections without enough data yet say what is needed.
+
+### Goals section (asked for 2026-12-22)
+Set and change the daily calories, water and goal weight, and see progress toward each.
+
+### Feature ideas from Claude (not agreed yet)
+- What fits: foods you already eat that fit the calories left today.
+- Your real calorie burn: worked out from logged food and weight change over a few weeks.
+- Flexible week: after a high day, show how the week still adds up, never suggesting an unsafely low day.
+- Day art: each logged day makes its own small pattern of shapes, building a poster over the year.
+- Type a meal: "2 eggs and a banana" finds both foods, to check before saving.
+
 ### Water (asked for 2026-12-22)
 A water bar that fills toward a daily amount the user picks. Guests get it too.
 

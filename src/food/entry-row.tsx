@@ -9,14 +9,18 @@ export function EntryRow({ entry }: { entry: Entry }) {
   const [state, action, pending] = useActionState(
     async (_previous: { error?: string; quantity?: string }, form: FormData) => {
       const quantity = String(form.get("quantity"));
-      const { error } = await (form.get("do") === "delete"
+      const deleting = form.get("do") === "delete";
+      const { error } = await (deleting
         ? deleteEntryAction(entry.id)
         : changeQuantityAction(entry.id, quantity)
       ).catch(couldNotSave);
+      // This row is about to go, so move keyboard users to the day's heading.
+      if (deleting && !error) document.getElementById("day")?.focus();
       return error ? { error, quantity } : {};
     },
     {},
   );
+  const label = `${entry.name} from ${entry.meal}`;
   const byAmount = entry.serving === "g" || entry.serving === "ml";
 
   return (
@@ -32,11 +36,11 @@ export function EntryRow({ entry }: { entry: Entry }) {
           step="any"
           required
           defaultValue={state.quantity ?? entry.quantity}
-          aria-label={`Amount of ${entry.name}`}
+          aria-label={`Amount of ${label}`}
         />{" "}
         {byAmount ? entry.serving : `× ${entry.serving}`}{" "}
         {Math.round(entry.calories * entry.quantity)} calories{" "}
-        <button disabled={pending} aria-label={`Update ${entry.name}`}>
+        <button disabled={pending} aria-label={`Update ${label}`}>
           Update
         </button>{" "}
         <button
@@ -44,7 +48,7 @@ export function EntryRow({ entry }: { entry: Entry }) {
           value="delete"
           formNoValidate
           disabled={pending}
-          aria-label={`Delete ${entry.name}`}
+          aria-label={`Delete ${label}`}
         >
           Delete
         </button>

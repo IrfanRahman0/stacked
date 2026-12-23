@@ -33,7 +33,7 @@ export function AddFoodForm(props: { food: Food; date: string; meal: Meal }) {
         ...serving.nutrition,
       }).catch(couldNotSave);
       if (result.error) setError(result.error);
-      else router.push(`/?date=${date}`);
+      else router.push(`/?date=${date}#day`);
     });
   }
 

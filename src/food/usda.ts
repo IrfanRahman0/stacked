@@ -98,10 +98,10 @@ function rank(foods: UsdaFood[], query: string) {
   );
 }
 
-/** Lowercase words without plural endings, so "Bananas" matches "banana". */
+/** Lowercase words with one ending, so "Berries" matches "berry". */
 const simplify = (text: string) =>
   (text.toLowerCase().match(/[\p{L}\d]+/gu) ?? [])
-    .map((word) => word.replace(/(?<=o|x|sh|ch)es$|(?<!s)s$/, ""))
+    .map((word) => word.replace(/(?<=o|x|sh|ch)es$|(?<!s)s$/, "").replace(/(ie|y)$/, "i"))
     .join(" ");
 
 function toPlainFood(food: UsdaFood): Food[] {
@@ -158,16 +158,16 @@ function toPackagedFood(food: UsdaFood): Food[] {
 /** Null if USDA has no figure for something, so it never shows as 0. */
 function nutritionPer100(food: UsdaFood): Nutrition | null {
   const value = (id: number) =>
-    food.foodNutrients.find((n) => n.nutrientId === id)?.value;
+    food.foodNutrients?.find((n) => n.nutrientId === id)?.value;
   const calories = value(1008);
   const protein = value(1003);
   const carbs = value(1005);
   const fat = value(1004);
   if (
-    calories === undefined ||
-    protein === undefined ||
-    carbs === undefined ||
-    fat === undefined
+    calories == null ||
+    protein == null ||
+    carbs == null ||
+    fat == null
   )
     return null;
   return { calories, protein, carbs, fat };

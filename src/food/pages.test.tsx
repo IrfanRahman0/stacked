@@ -68,7 +68,7 @@ test("the day shows its foods and totals", async () => {
     "367 calories 2.8 g protein 85.8 g carbs 1.1 g fat",
   );
   expect(text(html)).toContain("244 calories");
-  expect(html).toContain('aria-label="Delete Banana, raw"');
+  expect(html).toContain('aria-label="Delete Banana, raw from dinner"');
   expect(html).not.toContain("Nothing logged yet.");
 });
 

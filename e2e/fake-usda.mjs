@@ -4,7 +4,10 @@ import { createServer } from "node:http";
 
 const { banana } = JSON.parse(readFileSync("src/food/usda-example.json", "utf8"));
 
+let searches = 0;
 createServer(async (request, response) => {
+  if (request.url === "/count") return response.end(String(searches));
+  searches++;
   let body = "";
   for await (const chunk of request) body += chunk;
   const foods = body.includes("Survey") ? banana.survey : banana.branded;

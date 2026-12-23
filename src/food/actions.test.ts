@@ -58,6 +58,12 @@ test("bad input shows an error and creates no guest", async () => {
   expect(await all()).toEqual([]);
 });
 
+test("a food whose numbers can't be saved doesn't blame the amount", async () => {
+  expect(await addEntryAction({ ...banana, calories: 1e6 })).toEqual({
+    error: "This food's numbers can't be saved.",
+  });
+});
+
 test("changes and deletes an entry", async () => {
   await addEntryAction(banana);
   const [{ id }] = await all();

@@ -27,6 +27,8 @@ npm run lint
 npm run build
 ```
 
+`npm run test:browser` needs Google Chrome installed.
+
 `/api/health` reports whether the database is working.
 
 ## Database

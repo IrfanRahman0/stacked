@@ -72,6 +72,31 @@ test("bananas finds the same first result as banana", async () => {
   expect((await search("bananas"))[0].name).toBe("Banana, raw");
 });
 
+test.each([
+  ["strawberry", "Strawberries, raw"],
+  ["cookies", "Cookie, plain"],
+])("%s finds %s first", async (query, name) => {
+  const survey = [`${query} milk`, name].map((description) => ({
+    ...examples.banana.survey[0],
+    description,
+  }));
+  request.mockImplementation(async (_url, init) =>
+    Response.json({ foods: String(init?.body).includes("Survey") ? survey : [] }),
+  );
+  expect((await search(query))[0].name).toBe(name);
+});
+
+test("a food with missing numbers is left out without breaking the search", async () => {
+  const [food] = examples.banana.survey;
+  const empty = food.foodNutrients.map((n) => ({ ...n, value: null }));
+  request.mockImplementation(async () =>
+    Response.json({
+      foods: [{ ...food, foodNutrients: undefined }, { ...food, foodNutrients: empty }],
+    }),
+  );
+  expect(await search("banana")).toEqual([]);
+});
+
 test("servings are worked out from 100 g, and grams come last", async () => {
   answerWith("banana");
   const { servings } = (await search("banana"))[0];
@@ -113,6 +138,7 @@ test("the key is sent as a header and is not in the address", async () => {
   for (const [url, init] of request.mock.calls) {
     expect(String(url)).not.toContain(KEY);
     expect(new Headers(init?.headers).get("x-api-key")).toBe(KEY);
+    expect(init?.signal).toBeInstanceOf(AbortSignal); // gives up if USDA hangs
   }
 });
 
