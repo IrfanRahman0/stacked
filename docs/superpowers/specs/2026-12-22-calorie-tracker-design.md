@@ -161,10 +161,12 @@ Your PC has Node, npm, Git and VS Code. It does not have Docker or PostgreSQL.
 2. Accounts, login and guest mode
 3. Food search and daily log
 4. Your design (moved up on 2026-12-22, so later features are built in your style)
+   Includes the goals, water and progress bars, because the front page needs them.
 5. Custom meals
 6. Repeat meals
-7. Weekly goals and history charts
-8. Putting it online, when you say so
+7. History charts and the detailed sections, including day art
+8. What fits, flexible week, type a meal, and your real calorie burn (last, because it needs weeks of data)
+9. Putting it online, when you say so
 
 New features can be added at any point. Before going online: confirm login rate limiting works, and stop database errors from writing session tokens and password hashes to the server log.
 
