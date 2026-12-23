@@ -5,6 +5,19 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite"],
   cacheComponents: true,
   partialPrefetching: true,
+  // Vercel gives each release extra addresses, where logging in is refused.
+  redirects: async () => {
+    const main = process.env.BETTER_AUTH_URL;
+    if (process.env.VERCEL_ENV !== "production" || !main) return [];
+    return [
+      {
+        source: "/:path*",
+        missing: [{ type: "host", value: new URL(main).hostname }],
+        destination: `${new URL(main).origin}/:path*`,
+        permanent: false,
+      },
+    ];
+  },
   headers: async () => [
     {
       source: "/:path*",
