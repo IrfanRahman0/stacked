@@ -36,7 +36,7 @@ export async function HistorySections({ date }: { date: string }) {
 
   return (
     <>
-      <section className="history" data-colors="share">
+      <section data-colors="share">
         <h2 data-move="lift">Your last 84 days</h2>
         <p className="lede">
           One shape for each day, oldest first. The color shows which meal you

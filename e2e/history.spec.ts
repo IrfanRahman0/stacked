@@ -18,6 +18,23 @@ for (const width of [1280, 375])
       page.getByText("Streak 1 day", { exact: true }),
     ).toBeAttached();
     await page.emulateMedia({ reducedMotion: "reduce" });
+    // Ember's lunch green is also a page color, so the shape needs its edge.
+    await page.getByRole("button", { name: "Ember" }).click();
+    for (const block of ["start", "center", "end"] as const) {
+      await days.evaluate(
+        (e, block) => e.scrollIntoView({ block, behavior: "instant" }),
+        block,
+      );
+      await expect
+        .poll(() =>
+          days.locator("path").evaluate((path) => {
+            const { stroke } = getComputedStyle(path);
+            const { color, backgroundColor } = getComputedStyle(document.body);
+            return stroke === color && stroke !== backgroundColor;
+          }),
+        )
+        .toBe(true);
+    }
     await days.scrollIntoViewIfNeeded();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
