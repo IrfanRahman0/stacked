@@ -72,9 +72,11 @@ Rules, all **(proposed)**:
 Example: 14,000 a week is 2,000 a day. Monday is on target and Tuesday is 300 over. The other five days become 1,940 each.
 
 ### Look (direction chosen 2026-12-22)
-From several previews, the user picked the shape board for the front page and huge condensed headings with dark green further down.
+From several previews, the user picked a black front page with bright colors, a light red Add food button, and huge condensed headings. Sections further down change color.
 - One flowing page, not separate screens: more information keeps arriving while scrolling, and the background color shifts smoothly between sections.
-- The shape board fills from the bottom row up, like a glass.
+- The big progress picture is a burger that stacks up from the bottom. Each food is a layer, as thick as its calories. Mostly protein is a patty, mostly fat is cheese, the rest is salad. The top bun waits as a dashed outline at the daily goal and drops on when it is reached.
+- The user can pick a different food picture with the same rules. Which ones to build is still open. This replaces the shape board.
+- New food drops in and lands softly, and layers above it slide to make room.
 - Each piece arrives once, in its own simple way: headings rise, meal shapes roll in, the pie sweeps open, bars grow, the weight line draws itself, numbers count up. Nothing moves for people who ask their device for less motion.
 
 Ideas behind it:
