@@ -1,7 +1,7 @@
-import { and, asc, between, eq, sql } from "drizzle-orm";
+import { and, asc, between, desc, eq, notExists, sql } from "drizzle-orm";
 import { isCalendarDate, mondayOf, shiftDate } from "@/dates";
 import type { Db } from "@/db/client";
-import { foodEntries } from "@/db/schema";
+import { customFoods, foodEntries } from "@/db/schema";
 import type { Nutrition } from "./usda";
 
 export const meals = foodEntries.meal.enumValues;
@@ -111,6 +111,54 @@ export function listEntries(
     .from(foodEntries)
     .where(and(eq(foodEntries.userId, userId), eq(foodEntries.date, date)))
     .orderBy(asc(foodEntries.createdAt), asc(foodEntries.id));
+}
+
+/** The last foods this user logged, each once. Saved foods have their own list. */
+export async function listRecentFoods(db: Db, userId: string) {
+  const { name, serving, calories, protein, carbs, fat, createdAt } =
+    foodEntries;
+  const latest = db
+    .selectDistinctOn([name, serving], {
+      name,
+      serving,
+      calories,
+      protein,
+      carbs,
+      fat,
+      createdAt,
+    })
+    .from(foodEntries)
+    .where(
+      and(
+        eq(foodEntries.userId, userId),
+        notExists(
+          db
+            .select()
+            .from(customFoods)
+            .where(
+              and(
+                eq(customFoods.userId, userId),
+                eq(customFoods.name, name),
+                eq(customFoods.serving, serving),
+              ),
+            ),
+        ),
+      ),
+    )
+    .orderBy(name, serving, desc(createdAt))
+    .as("latest");
+  return db
+    .select({
+      name: latest.name,
+      serving: latest.serving,
+      calories: latest.calories,
+      protein: latest.protein,
+      carbs: latest.carbs,
+      fat: latest.fat,
+    })
+    .from(latest)
+    .orderBy(desc(latest.createdAt))
+    .limit(8);
 }
 
 /** Calories for each day of the week that holds this date, Monday first. */

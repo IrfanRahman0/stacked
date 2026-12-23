@@ -93,7 +93,9 @@ for (const [size, width] of [
     await expect(page.getByRole("button", { name: "Add Usual" })).toBeVisible();
     await own.getByLabel("Edit Mom's rice").click();
     await page.getByRole("button", { name: "Delete Mom's rice" }).click();
-    await expect(add).toBeHidden();
+    await expect(
+      own.getByRole("button", { name: "Add Mom's rice" }),
+    ).toBeHidden();
     await expect(page.getByRole("button", { name: "Add Soup" })).toBeVisible();
     expect(errors).toEqual([]);
   });

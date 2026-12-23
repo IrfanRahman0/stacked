@@ -1,12 +1,14 @@
 import { beforeEach, expect, test } from "vitest";
 import { user } from "@/db/schema";
 import { testDb } from "@/db/test-db";
+import { saveCustomFood } from "./custom-foods";
 import {
   addEntry as saveEntry,
   changeQuantity,
   copyEntries,
   deleteEntry,
   listEntries,
+  listRecentFoods,
   listWeek,
   type NewEntry,
   parseEntry,
@@ -182,4 +184,37 @@ test("copying adds to the other day, in order, and replaces nothing", async () =
   expect(await list("u1", today)).toHaveLength(12);
   expect(await list("u1", day)).toHaveLength(6);
   expect(await copyEntries(db, "u1", "2026-11-01", today)).toBe(0);
+});
+
+test("recent foods: newest first, each once, with its latest numbers", async () => {
+  const db = getTestDb();
+  await addEntry(db, "u1", { ...banana, calories: 90 });
+  await addEntry(db, "u1", egg);
+  await addEntry(db, "u1", { ...banana, serving: "g", calories: 1 });
+  await addEntry(db, "u1", { ...banana, date: "2026-11-01", meal: "lunch" });
+  await addEntry(db, "u2", { ...banana, name: "Not mine" });
+  const recent = await listRecentFoods(db, "u1");
+  expect(recent.map(({ name, serving }) => [name, serving])).toEqual([
+    ["Banana, raw", "1 banana"],
+    ["Banana, raw", "g"],
+    ["Egg", "1 egg"],
+  ]);
+  expect(recent[0]).toEqual({
+    name: "Banana, raw",
+    serving: "1 banana",
+    calories: 100,
+    protein: 1,
+    carbs: 25,
+    fat: 0.5,
+  });
+});
+
+test("recent foods stop at eight and skip the user's saved foods", async () => {
+  const db = getTestDb();
+  for (let n = 1; n <= 10; n++)
+    await addEntry(db, "u1", { ...egg, name: `Food ${n}` });
+  await saveCustomFood(db, "u1", { ...egg, name: "Food 10" });
+  await saveCustomFood(db, "u2", { ...egg, name: "Food 9" });
+  const names = (await listRecentFoods(db, "u1")).map((food) => food.name);
+  expect(names).toEqual([9, 8, 7, 6, 5, 4, 3, 2].map((n) => `Food ${n}`));
 });
