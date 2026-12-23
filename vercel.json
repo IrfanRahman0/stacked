@@ -1,5 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run db:migrate && npm run build",
-  "ignoreCommand": "[ \"$VERCEL_ENV\" != production ]"
+  "buildCommand": "if [ \"$VERCEL_ENV\" != preview ]; then npm run db:migrate; fi && npm run build"
 }
