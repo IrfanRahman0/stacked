@@ -29,7 +29,8 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({
     toString: browser.header,
     set: (name: string, value: string, options: { maxAge?: number }) => {
-      browser.cookies.set(name, value);
+      if (options.maxAge === 0) browser.cookies.delete(name);
+      else browser.cookies.set(name, value);
       browser.maxAges.push(options.maxAge);
     },
   }),
@@ -115,4 +116,13 @@ test("saving extends the 90 days; only viewing does not", async () => {
   await save({ date: "2026-12-22", pounds: "179" });
   expect(await daysLeft()).toBe(90);
   expect(browser.maxAges).toEqual([(90 * day) / 1000]);
+});
+
+test("someone whose login is no longer valid becomes a new guest", async () => {
+  await save({ date: "2026-12-21", pounds: "180" });
+  await getTestDb().delete(session);
+
+  await save({ date: "2026-12-22", pounds: "179" });
+
+  expect(await getCurrentUser()).toMatchObject({ isGuest: true });
 });
