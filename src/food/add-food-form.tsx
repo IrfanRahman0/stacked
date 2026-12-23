@@ -1,0 +1,78 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { type FormEvent, useState, useTransition } from "react";
+import { couldNotSave } from "@/could-not-save";
+import { addEntryAction } from "./actions";
+import type { Meal } from "./entries";
+import type { Food, Serving } from "./usda";
+
+const usualQuantity = ({ label }: Serving) =>
+  label === "g" || label === "ml" ? "100" : "1";
+
+export function AddFoodForm(props: { food: Food; date: string; meal: Meal }) {
+  const { food, date, meal } = props;
+  const router = useRouter();
+  const [chosen, setChosen] = useState(0);
+  const [quantity, setQuantity] = useState(usualQuantity(food.servings[0]));
+  const [error, setError] = useState<string>();
+  const [pending, startTransition] = useTransition();
+  const serving = food.servings[chosen];
+  const name = food.brand ? `${food.name} (${food.brand})` : food.name;
+
+  function add(event: FormEvent) {
+    event.preventDefault();
+    setError(undefined);
+    startTransition(async () => {
+      const result = await addEntryAction({
+        date,
+        meal,
+        name: name.slice(0, 300),
+        serving: serving.label.slice(0, 300),
+        quantity,
+        ...serving.nutrition,
+      }).catch(couldNotSave);
+      if (result.error) setError(result.error);
+      else router.push(`/?date=${date}`);
+    });
+  }
+
+  return (
+    <li>
+      <form onSubmit={add}>
+        <strong>{name}</strong>{" "}
+        <input
+          type="number"
+          inputMode="decimal"
+          min="0"
+          max="10000"
+          step="any"
+          required
+          value={quantity}
+          onChange={(event) => setQuantity(event.target.value)}
+          aria-label={`Amount of ${name}`}
+        />{" "}
+        <select
+          value={chosen}
+          onChange={(event) => {
+            const index = Number(event.target.value);
+            setChosen(index);
+            setQuantity(usualQuantity(food.servings[index]));
+          }}
+          aria-label={`Serving of ${name}`}
+        >
+          {food.servings.map(({ label }, index) => (
+            <option key={index} value={index}>
+              {label}
+            </option>
+          ))}
+        </select>{" "}
+        {Math.round(serving.nutrition.calories * Number(quantity))} calories{" "}
+        <button disabled={pending} aria-label={`Add ${name}`}>
+          {pending ? "Adding…" : "Add"}
+        </button>
+        <span role="alert">{error}</span>
+      </form>
+    </li>
+  );
+}

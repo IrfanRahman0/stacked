@@ -1,8 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
-import { getAuth } from "@/auth/auth";
+import { userIdForSave } from "@/auth/user-for-save";
 import { getDb } from "@/db/client";
 import { parseWeight, saveWeight } from "./weights";
 
@@ -15,14 +14,8 @@ export async function saveWeightAction(
   });
   if (!weight) return { error: "Enter a weight between 0.1 and 1500 pounds." };
 
-  const auth = await getAuth();
-  const requestHeaders = await headers();
-  const session = await auth.api.getSession({ headers: requestHeaders });
-  // The first save is what turns a visitor into a guest.
-  const { user } =
-    session ?? (await auth.api.signInAnonymous({ headers: requestHeaders }));
-
-  await saveWeight(await getDb(), user.id, weight);
+  const userId = await userIdForSave();
+  await saveWeight(await getDb(), userId, weight);
   refresh();
   return {};
 }

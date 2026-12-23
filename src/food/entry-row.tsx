@@ -1,0 +1,55 @@
+"use client";
+
+import { useActionState } from "react";
+import { couldNotSave } from "@/could-not-save";
+import { changeQuantityAction, deleteEntryAction } from "./actions";
+import type { Entry } from "./entries";
+
+export function EntryRow({ entry }: { entry: Entry }) {
+  const [state, action, pending] = useActionState(
+    async (_previous: { error?: string; quantity?: string }, form: FormData) => {
+      const quantity = String(form.get("quantity"));
+      const { error } = await (form.get("do") === "delete"
+        ? deleteEntryAction(entry.id)
+        : changeQuantityAction(entry.id, quantity)
+      ).catch(couldNotSave);
+      return error ? { error, quantity } : {};
+    },
+    {},
+  );
+  const byAmount = entry.serving === "g" || entry.serving === "ml";
+
+  return (
+    <li>
+      <form action={action}>
+        {entry.name}{" "}
+        <input
+          name="quantity"
+          type="number"
+          inputMode="decimal"
+          min="0"
+          max="10000"
+          step="any"
+          required
+          defaultValue={state.quantity ?? entry.quantity}
+          aria-label={`Amount of ${entry.name}`}
+        />{" "}
+        {byAmount ? entry.serving : `× ${entry.serving}`}{" "}
+        {Math.round(entry.calories * entry.quantity)} calories{" "}
+        <button disabled={pending} aria-label={`Update ${entry.name}`}>
+          Update
+        </button>{" "}
+        <button
+          name="do"
+          value="delete"
+          formNoValidate
+          disabled={pending}
+          aria-label={`Delete ${entry.name}`}
+        >
+          Delete
+        </button>
+        <span role="alert">{state.error}</span>
+      </form>
+    </li>
+  );
+}

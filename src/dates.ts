@@ -13,3 +13,9 @@ export function isCalendarDate(value: unknown): value is string {
   // JavaScript turns February 30 into March 2, so check it comes back the same.
   return !isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
+
+export function shiftDate(date: string, days: number) {
+  const shifted = new Date(`${date}T00:00:00Z`);
+  shifted.setUTCDate(shifted.getUTCDate() + days);
+  return shifted.toISOString().slice(0, 10);
+}

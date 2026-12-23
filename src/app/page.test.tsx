@@ -7,5 +7,7 @@ vi.mock("@/auth/account-bar", () => ({ AccountBar: () => null }));
 vi.mock("@/weights/weight-list", () => ({ WeightList: () => null }));
 
 test("home page shows the app name", () => {
-  expect(renderToStaticMarkup(<Home />)).toContain("<h1>Calorie Tracker</h1>");
+  expect(renderToStaticMarkup(
+    <Home params={Promise.resolve({})} searchParams={Promise.resolve({})} />,
+  )).toContain("<h1>Calorie Tracker</h1>");
 });

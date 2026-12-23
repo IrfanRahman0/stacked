@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { couldNotSave } from "@/could-not-save";
 import { localDate } from "@/dates";
 import { saveWeightAction } from "./actions";
 
@@ -8,9 +9,7 @@ export function WeightForm() {
   const [state, action, pending] = useActionState(
     async (_previous: { error?: string; pounds?: string }, form: FormData) => {
       form.set("date", localDate());
-      const { error } = await saveWeightAction(form).catch(() => ({
-        error: "Couldn't save. Check that the site is running, then try again.",
-      }));
+      const { error } = await saveWeightAction(form).catch(couldNotSave);
       // Forms empty themselves after submitting, so put the number back.
       return error ? { error, pounds: String(form.get("pounds")) } : {};
     },
