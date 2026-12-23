@@ -49,7 +49,9 @@ Every page and every data request works only on the current user's own data, gue
 - The daily view shows calories, protein, carbs and fat against the day's targets.
 - If the USDA service is down, search says so. Custom meals, repeat meals and the log still work.
 
-### Custom meals
+### Custom foods and meals
+- For anything the USDA database does not have: one food or a whole meal. The user asked for this from the start and again on 2026-12-22.
+- When a search finds nothing, or not the right thing, the results offer "Add your own food". Saved ones show up in later searches, above the USDA results.
 - Give it a name, then either type in the totals or build it from foods found in search and let the app add them up.
 - Private to the user who made it.
 - Editing or deleting one never changes days already logged.
@@ -172,6 +174,24 @@ Your PC has Node, npm, Git and VS Code. It does not have Docker or PostgreSQL.
 - Copying a day adds and does not replace.
 - One full browser journey: sign up, search, log a food, see the total change.
 
+## Everything the user asked for, and where it is built
+
+| Feature | Step |
+|---|---|
+| Login, and use without a login | 2, done |
+| Weight in pounds | 2, done |
+| Food search and daily log | 3, done |
+| Daily bar with protein, fat and carbs in grams; weekly bar beside it | 4 |
+| Water bar in liters, toward an amount they pick | 4 |
+| Goals section, weekly goal, pie chart | 4 |
+| Food pictures they can change, meal pictures, clickable Add food | 4 |
+| Four styles with a switch; animations on every scroll | 4 |
+| Custom foods and meals | 5 |
+| Repeat meals: log again, copy a day | 6 |
+| More detail further down: last 84 days, streak, most eaten, monthly averages | 7 |
+| What still fits, flexible week, type a meal, real calorie burn | 8 |
+| Online and installable on a phone, only when they say so | 9 |
+
 ## Build order
 
 1. Project setup and database
@@ -179,7 +199,7 @@ Your PC has Node, npm, Git and VS Code. It does not have Docker or PostgreSQL.
 3. Food search and daily log
 4. Your design (moved up on 2026-12-22, so later features are built in your style)
    Includes the goals, water and progress bars, because the front page needs them.
-5. Custom meals
+5. Custom foods and meals
 6. Repeat meals
 7. History charts and the detailed sections, including day art
 8. What fits, flexible week, type a meal, and your real calorie burn (last, because it needs weeks of data)
