@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Project folder: `C:\Users\Irfan\Calorie Tracker`. The path has a space, so quote it everywhere. The npm package name is `calorie-tracker`.
+- The project folder path has a space, so quote it everywhere. The npm package name is `calorie-tracker`.
 - Keep the TypeScript version that create-next-app picks. Do not upgrade it separately.
 - Only one process may open the database folder at a time. Migrations therefore run inside the app at startup, never from a separate command.
 - Database files (`.data/`) and `.env*` files are never committed.

@@ -211,7 +211,7 @@ Each step ends with working software, passing tests, an explanation, and your ch
 
 ## Folder location
 
-The project lives in `C:\Users\Irfan\Calorie Tracker`, outside OneDrive, because syncing a web project's tool files and live database can lock or damage them. GitHub will be the backup.
+The project lives outside OneDrive, because syncing a web project's tool files and live database can lock or damage them. GitHub will be the backup.
 
 ## Left to the builder
 
