@@ -35,3 +35,11 @@ test("an empty day says what is needed", () => {
   expect(html).not.toContain("<svg");
   expect(html).toContain("Add a food");
 });
+
+test("a drink with calories but no protein, carbs or fat gets its own words", () => {
+  const html = renderToStaticMarkup(
+    <SharePie protein={0} carbs={0} fat={0} calories={97} />,
+  );
+  expect(html).not.toContain("Add a food");
+  expect(html).toContain("list no protein, carbs or fat");
+});

@@ -81,7 +81,7 @@ export async function DayLog({ date }: { date: string }) {
         </div>
         <FocusDay />
 
-        <FoodMotion key={`${date} ${picture}`} left={left}>
+        <FoodMotion key={date} picture={picture} left={left}>
           <div>
             <b className="big" data-left>
               {whole(Math.abs(left))}

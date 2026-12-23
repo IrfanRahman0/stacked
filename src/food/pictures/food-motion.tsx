@@ -118,19 +118,25 @@ function settle(stage: Element, left: number, before?: Settled): Settled {
 }
 
 /** Holds the big picture and its number, and moves them when the food changes. */
-export function FoodMotion(props: { left: number; children: ReactNode }) {
-  const { left, children } = props;
+export function FoodMotion(props: {
+  picture: string;
+  left: number;
+  children: ReactNode;
+}) {
+  const { picture, left, children } = props;
   const stage = useRef<HTMLDivElement>(null);
-  const settled = useRef<Settled>(undefined);
+  const settled = useRef<Settled & { picture: string }>(undefined);
 
   // Before the browser paints, so new food never flashes in place first.
   useLayoutEffect(() => {
-    const before = settled.current;
-    settled.current = settle(stage.current!, left, before);
+    // A different picture builds from the plate up.
+    const before =
+      settled.current?.picture === picture ? settled.current : undefined;
+    settled.current = { ...settle(stage.current!, left, before), picture };
     const number = stage.current!.querySelector("[data-left]");
     if (number && before && before.left !== left && !lessMotion())
       countUp(number, Math.abs(before.left));
-  }, [left, children]);
+  }, [picture, left, children]);
 
   // Builds again each time you scroll back up to it.
   useEffect(() => {

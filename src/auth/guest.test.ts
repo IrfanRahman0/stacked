@@ -106,6 +106,17 @@ test("an account's own goals and water win over the guest's", async () => {
   expect(await getWater(db, id, day2.date)).toBe(250);
 });
 
+test("an undone glass in the account does not cost the guest's water", async () => {
+  const db = getTestDb();
+  const { id } = await signIn("/sign-up/email", ada);
+  await addWater(db, id, day1.date, 250);
+  await addWater(db, id, day1.date, -250);
+  const guest = await newGuest();
+  await addWater(db, guest.id, day1.date, 250);
+  await signIn("/sign-in/email", ada, guest.cookie);
+  expect(await getWater(db, id, day1.date)).toBe(250);
+});
+
 test("a wrong password leaves the guest's data alone", async () => {
   const db = getTestDb();
   await signIn("/sign-up/email", ada);

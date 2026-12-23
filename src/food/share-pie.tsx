@@ -23,7 +23,7 @@ const place = (turn: number, radius: number) =>
     .join(" ");
 
 /** Which share of the day's calories came from protein, carbs and fat. */
-export function SharePie({ protein, carbs, fat }: Nutrition) {
+export function SharePie({ calories, protein, carbs, fat }: Nutrition) {
   const kinds = [
     { id: "protein", name: "Protein", grams: protein, calories: protein * 4 },
     { id: "carbs", name: "Carbs", grams: carbs, calories: carbs * 4 },
@@ -31,7 +31,11 @@ export function SharePie({ protein, carbs, fat }: Nutrition) {
   ];
   const all = kinds.reduce((sum, kind) => sum + kind.calories, 0);
   if (all === 0)
-    return <p>Add a food to see what your calories are made of.</p>;
+    return calories > 0 ? (
+      <p>The foods you added list no protein, carbs or fat.</p>
+    ) : (
+      <p>Add a food to see what your calories are made of.</p>
+    );
 
   const rounded = percents(kinds.map((kind) => kind.calories));
   let turned = 0;

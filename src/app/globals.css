@@ -3,6 +3,9 @@
 @import "../look/motion.css";
 
 /* The page */
+html {
+  scroll-padding-top: 5rem; /* clear of the sticky top bar */
+}
 body {
   background: var(--page);
   color: var(--ink);

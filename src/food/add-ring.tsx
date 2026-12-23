@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { Meal } from "./entries";
 import { MealIcon, mealIcons } from "./meal-icon";
 
@@ -16,6 +16,11 @@ const shapes: Record<Meal, string> = {
 export function AddRing({ date }: { date: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
+  // Next keeps the page when you leave it, so an open window would still be there.
+  useLayoutEffect(() => {
+    const window = dialog.current;
+    return () => window?.close();
+  }, []);
 
   return (
     <>

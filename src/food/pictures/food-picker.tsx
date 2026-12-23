@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { FoodPicture, type PictureName, pictures } from "./food-picture";
 import type { Day } from "./frame";
 
@@ -20,6 +20,11 @@ export function FoodPicker({
   // Ten drawings are a lot of page, so they are only made when asked for.
   const [open, setOpen] = useState(false);
   const close = () => dialog.current?.close();
+  // Next keeps the page when you leave it, so an open window would still be there.
+  useLayoutEffect(() => {
+    const window = dialog.current;
+    return () => window?.close();
+  }, []);
 
   return (
     <>

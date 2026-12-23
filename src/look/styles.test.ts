@@ -49,8 +49,17 @@ test.each(styles.flatMap((s) => tones.map((tone) => [s.id, tone])))(
         `${text} on ${behind}`,
       ).toBeGreaterThanOrEqual(4.5);
     // Black writing sits on these, in the pie and the meal buttons.
-    for (const behind of ["--carbs", "--fat", "--breakfast", "--lunch", "--snacks"])
-      expect(contrast("#161616", colors[behind]), behind).toBeGreaterThanOrEqual(4.5);
+    for (const behind of [
+      "--carbs",
+      "--fat",
+      "--breakfast",
+      "--lunch",
+      "--snacks",
+    ])
+      expect(
+        contrast("#161616", colors[behind]),
+        behind,
+      ).toBeGreaterThanOrEqual(4.5);
   },
 );
 
@@ -66,12 +75,22 @@ test.each([
   [undefined, "black"],
 ])("a saved style of %s opens as %s", (saved, opened) => {
   const page = { documentElement: { dataset: { style: "black" } } };
-  new Function("localStorage", "document", applySavedStyle)({ style: saved }, page);
+  new Function("localStorage", "document", applySavedStyle)(
+    { style: saved },
+    page,
+  );
   expect(page.documentElement.dataset.style).toBe(opened);
 });
 
 test("a browser that blocks storage still opens the page", () => {
-  const blocked = new Proxy({}, { get: () => { throw new Error("blocked"); } });
+  const blocked = new Proxy(
+    {},
+    {
+      get: () => {
+        throw new Error("blocked");
+      },
+    },
+  );
   expect(() =>
     new Function("localStorage", "document", applySavedStyle)(blocked, {}),
   ).not.toThrow();

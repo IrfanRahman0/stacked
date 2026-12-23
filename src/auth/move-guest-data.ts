@@ -26,6 +26,10 @@ export async function moveGuestData(
         and(eq(weights.userId, guestId), notInArray(weights.date, accountDays)),
       );
     await tx.delete(weights).where(eq(weights.userId, guestId));
+    // Undoing every glass leaves a day at 0, which should not beat the guest's.
+    await tx
+      .delete(water)
+      .where(and(eq(water.userId, accountId), eq(water.ml, 0)));
     // Water is a running total, so days are not added up: the account's stay.
     const accountWaterDays = tx
       .select({ date: water.date })
@@ -35,7 +39,10 @@ export async function moveGuestData(
       .update(water)
       .set({ userId: accountId })
       .where(
-        and(eq(water.userId, guestId), notInArray(water.date, accountWaterDays)),
+        and(
+          eq(water.userId, guestId),
+          notInArray(water.date, accountWaterDays),
+        ),
       );
     await tx.delete(water).where(eq(water.userId, guestId));
     // Goals carry on into later weeks, so a mix of both would change the account's.

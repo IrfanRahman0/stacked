@@ -1,0 +1,101 @@
+import { expect, test } from "@playwright/test";
+import { addBanana } from "./helpers";
+
+test.use({ viewport: { width: 375, height: 800 } });
+
+for (const name of ["Add food", "Change food"])
+  test(`going back with "${name}" open closes it`, async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await addBanana(page, "Breakfast");
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/add/);
+    // Only checks that it can be clicked.
+    await page
+      .getByRole("button", { name: "Search" })
+      .click({ trial: true, timeout: 3000 });
+    await page.goForward();
+    await expect(page.locator("#day")).toBeVisible();
+    await expect(page.getByRole("dialog")).toBeHidden();
+  });
+
+test("the top bar does not cover the day when a link jumps to it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("#day")).toBeVisible();
+  // What Next does after a food is added, from the top of the page.
+  const [bar, day] = await page.evaluate(() => {
+    const day = document.querySelector("#day")!;
+    document.documentElement.style.scrollBehavior = "auto";
+    day.scrollIntoView();
+    return [
+      document.querySelector(".top")!.getBoundingClientRect().bottom,
+      day.getBoundingClientRect().top,
+    ];
+  });
+  expect(day).toBeGreaterThanOrEqual(bar);
+});
+
+test("whatever has keyboard focus can be seen", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('[data-motion="wait"]').first()).toBeAttached();
+  await page.evaluate(() => {
+    const piece = document.querySelector('[data-motion="wait"] a')!;
+    (piece as HTMLElement).focus({ preventScroll: true });
+  });
+  const seen = await page.evaluate(
+    () =>
+      getComputedStyle(document.activeElement!.closest("[data-motion]")!)
+        .opacity,
+  );
+  expect(seen).toBe("1");
+});
+
+test("picking a food keeps your place on the keyboard", async ({ page }) => {
+  await page.goto("/");
+  const change = page.getByRole("button", { name: "Change food" });
+  await change.click();
+  await page.getByRole("button", { name: "Pizza" }).click();
+  await expect(page.getByRole("img", { name: /^A pizza/ })).toBeVisible();
+  await expect(change).toBeFocused();
+});
+
+test("'Saved' goes away once a goal changes again", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Calories a day").fill("2200");
+  await page.getByRole("button", { name: "Save goals" }).click();
+  const saved = page.getByText("Saved, from this week on.");
+  await expect(saved).toBeVisible();
+  await page.getByLabel("Calories a day").fill("2400");
+  await expect(saved).toBeHidden();
+});
+
+test("a corrected weight shows at once, even while looking at an older day", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const save = async (pounds: string) => {
+    await page.getByLabel("Today's weight (pounds)").fill(pounds);
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+  };
+  const shown = (pounds: string) =>
+    expect(page.locator("b", { hasText: `${pounds} lb` })).toBeVisible();
+
+  const now = Date.now();
+  await page.clock.setFixedTime(now - 86_400_000);
+  await page.goto("/");
+  await save("180");
+  await shown("180");
+  await page.clock.setFixedTime(now);
+  await page.goto("/");
+  await save("178");
+  await shown("178");
+  await page.getByLabel("Choose a day").fill("0");
+  await shown("180");
+  await save("179");
+  await shown("179");
+});

@@ -23,7 +23,12 @@ export async function WeightSection({ date }: { date: string }) {
         <p className="note">No weights yet. Save one to start your line.</p>
       ) : (
         <>
-          <WeightChart key={weights.length} weights={weights} goal={goal} />
+          {/* A newly saved weight starts the chart at the latest day again. */}
+          <WeightChart
+            key={`${weights.at(-1)?.date} ${weights.at(-1)?.pounds}`}
+            weights={weights}
+            goal={goal}
+          />
           <details>
             <summary>All weights from the last 90 days</summary>
             <ul>

@@ -28,7 +28,11 @@ export function GoalsForm(props: {
   }
 
   return (
-    <form className="goals" onSubmit={save}>
+    <form
+      className="goals"
+      onSubmit={save}
+      onChange={() => setMessage(undefined)}
+    >
       {!saved && <p>Starting goals. Change them to yours.</p>}
       <div>
         <label htmlFor="goal-calories">Calories a day</label>
