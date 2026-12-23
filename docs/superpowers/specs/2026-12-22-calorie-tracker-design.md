@@ -52,7 +52,7 @@ Every page and every data request works only on the current user's own data, gue
 ### Custom foods and meals
 - For anything the USDA database does not have: one food or a whole meal. The user asked for this from the start and again on 2026-12-22.
 - When a search finds nothing, or not the right thing, the results offer "Add your own food". Saved ones show up in later searches, above the USDA results.
-- Give it a name, then either type in the totals or build it from foods found in search and let the app add them up.
+- Give it a name and type in the numbers, or log a meal as usual and press "Save as a meal" to keep its totals under a name.
 - Private to the user who made it.
 - Editing or deleting one never changes days already logged.
 
@@ -156,8 +156,7 @@ Your PC has Node, npm, Git and VS Code. It does not have Docker or PostgreSQL.
 |---|---|
 | users, sessions, accounts | Managed by Better Auth |
 | log_entries | user, date, meal, name, amount, calories, protein, carbs, fat |
-| custom_meals | user, name, totals if typed in |
-| custom_meal_items | the foods and amounts in a built meal |
+| custom_foods | user, name, serving, calories, protein, carbs, fat; a saved meal is one of these, with its totals |
 | weekly_goals | user, first week it applies to, calorie and macro targets |
 | weights | user, date, weight |
 
@@ -186,7 +185,7 @@ Your PC has Node, npm, Git and VS Code. It does not have Docker or PostgreSQL.
 | Goals section, weekly goal, pie chart | 4 |
 | Food pictures they can change, meal pictures, clickable Add food | 4 |
 | Four styles with a switch; animations on every scroll | 4 |
-| Custom foods and meals | 5 |
+| Custom foods and meals | 5, built |
 | Repeat meals: log again, copy a day | 6 |
 | More detail further down: last 84 days, streak, most eaten, monthly averages | 7 |
 | What still fits, flexible week, type a meal, real calorie burn | 8 |

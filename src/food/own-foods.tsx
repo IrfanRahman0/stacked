@@ -34,7 +34,9 @@ export async function OwnFoods(props: {
                   meal={meal}
                 >
                   <details>
-                    <summary aria-label={`Edit ${name}`}>Edit</summary>
+                    <summary className="button" aria-label={`Edit ${name}`}>
+                      Edit
+                    </summary>
                     <OwnFoodForm food={food} date={date} meal={meal} />
                   </details>
                 </AddFoodForm>

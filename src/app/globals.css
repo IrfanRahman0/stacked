@@ -257,21 +257,14 @@ summary.button::marker {
 .results li > details {
   padding-bottom: 0.75rem;
 }
-.results li > details > summary {
-  width: fit-content;
-  padding-block: 0.6rem;
-}
 .plain .own-food {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   justify-items: stretch;
   align-items: end;
   max-width: 44rem;
 }
-.own-food p {
-  grid-column: span 2;
-}
 .own-food p:nth-child(-n + 2) {
-  grid-column: span 3;
+  grid-column: span 2;
 }
 .own-food .wide {
   grid-column: 1 / -1;
@@ -597,6 +590,7 @@ dialog::backdrop {
   rotate: 90deg;
 }
 .meal li summary span {
+  flex: none; /* a long name must not squeeze the number */
   margin-left: auto;
 }
 .meal form {
@@ -768,8 +762,11 @@ section > details > summary {
   .results span:not([role="alert"]) {
     justify-self: start;
   }
-  .results .button {
+  .results form > .button {
     justify-self: end;
+  }
+  .own-food p {
+    grid-column: span 2;
   }
   .pie {
     grid-template-columns: 1fr;
