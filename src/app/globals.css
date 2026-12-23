@@ -71,12 +71,8 @@ button {
     0 0 0 4px var(--ink);
 }
 @media (max-width: 760px) {
-  /* Two rows; only the second, the style switch, stays while you scroll. */
   .top {
-    top: -56px;
-  }
-  .top:focus-within {
-    top: 0;
+    position: static; /* scrolls away, to leave room for the page */
   }
   .styles {
     order: 1;
@@ -524,6 +520,7 @@ dialog::backdrop {
 }
 .meal-ring .meal-icon {
   width: 2.6em;
+  height: 2.6em;
   margin: 0 auto 0.3em;
 }
 .meal-ring .breakfast {
@@ -606,6 +603,11 @@ dialog::backdrop {
   display: grid;
   grid-template-columns: 4rem 1fr;
   gap: 1.25rem;
+}
+/* Safari stretches a drawing that has no size of its own. */
+.meal > svg {
+  width: 4rem;
+  height: 4rem;
 }
 .meal > div {
   min-width: 0;

@@ -98,6 +98,27 @@ test("a corrected weight shows at once, even while looking at an older day", asy
   await shown("179");
 });
 
+test("on a phone the whole top bar scrolls away, and meal icons stay small", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const icons = page.locator(".meal > svg");
+  await expect(icons).toHaveCount(4);
+  for (const icon of await icons.all()) {
+    // A size of its own, because Safari stretches a drawing without one.
+    const size = await icon.evaluate((svg) => {
+      svg.parentElement!.style.display = "block";
+      const { width, height } = svg.getBoundingClientRect();
+      svg.parentElement!.style.display = "";
+      return [width, height];
+    });
+    expect(size).toEqual([64, 64]);
+  }
+  await expect(page.locator(".styles")).toBeInViewport();
+  await page.evaluate(() => scrollTo({ top: 900, behavior: "instant" }));
+  await expect(page.locator(".styles")).not.toBeInViewport();
+});
+
 for (const width of [320, 390])
   test(`everything on a ${width} wide phone fits and is easy to tap`, async ({
     page,
