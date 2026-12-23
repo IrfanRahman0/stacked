@@ -1,3 +1,4 @@
+import { isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, test, vi } from "vitest";
 import { getCurrentUser } from "@/auth/current-user";
@@ -198,4 +199,21 @@ test("the history says what is needed, then shows all four parts", async () => {
   expect(text(shown)).toContain("Streak 2 days");
   expect(text(shown)).toMatch(/Banana, raw 3 times/);
   expect(text(shown)).toMatch(/November 600 December 1,800/);
+});
+
+test("no two neighbors on the page share a key", async () => {
+  await logIn();
+  await eat(100);
+  function check(node: ReactNode) {
+    if (Array.isArray(node)) {
+      const keys = node.flatMap((child) =>
+        isValidElement(child) && child.key !== null ? [child.key] : [],
+      );
+      expect(keys).toEqual([...new Set(keys)]);
+      node.forEach(check);
+    } else if (isValidElement<{ children?: ReactNode }>(node))
+      check(node.props.children);
+  }
+  check(await DayLog({ date }));
+  check(await HistorySections({ date }));
 });

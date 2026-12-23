@@ -83,7 +83,7 @@ export async function DayLog({ date }: { date: string }) {
             calories.
           </p>
         </div>
-        <FocusDay key={date} />
+        <FocusDay key={`focus ${date}`} />
 
         <FoodMotion key={date} picture={picture} left={left}>
           <div>
