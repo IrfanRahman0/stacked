@@ -87,7 +87,7 @@ Front page: daily, weekly and water bars, and the shapes for adding meals. Then,
 ### Goals section (asked for 2026-12-22)
 Set and change the daily calories, water and goal weight, and see progress toward each.
 
-### Feature ideas from Claude (not agreed yet)
+### Extra features (agreed 2026-12-22, built after the design)
 - What fits: foods you already eat that fit the calories left today.
 - Your real calorie burn: worked out from logged food and weight change over a few weeks.
 - Flexible week: after a high day, show how the week still adds up, never suggesting an unsafely low day.
