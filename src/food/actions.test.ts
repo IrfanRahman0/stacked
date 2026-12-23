@@ -6,6 +6,7 @@ import { customFoods, foodEntries, user } from "@/db/schema";
 import { testDb } from "@/db/test-db";
 import {
   addEntryAction,
+  addMealAction,
   changeQuantityAction,
   deleteCustomFoodAction,
   deleteEntryAction,
@@ -204,4 +205,18 @@ test("logging again needs real days, a real meal and some food", async () => {
   vi.mocked(getCurrentUser).mockResolvedValue(null);
   expect(await logAgainAction(banana.date, "2026-12-05")).toEqual(nothing);
   expect(await all()).toHaveLength(1);
+});
+
+test("a typed meal is saved whole and in order, or not at all", async () => {
+  const names = ["Eggs", "Toast", "Jam", "Tea"];
+  const meal = names.map((name) => ({ ...banana, name }));
+  expect(await addMealAction([...meal, { ...banana, quantity: "0" }])).toEqual({
+    error: "Enter an amount above 0, up to 10,000, for every food.",
+  });
+  for (const bad of [null, "x", {}, [], [null], Array(51).fill(banana)])
+    expect((await addMealAction(bad)).error).toBeDefined();
+  expect(await all()).toHaveLength(0);
+  expect(await addMealAction(meal)).toEqual({});
+  const saved = (await all()).sort((a, b) => +a.createdAt - +b.createdAt);
+  expect(saved.map(({ name }) => name)).toEqual(names);
 });

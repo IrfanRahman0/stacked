@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { isCalendarDate } from "@/dates";
 import { isMeal } from "@/food/entries";
+import { MealResults } from "@/food/meal-results";
+import { parseMealText } from "@/food/meal-text";
 import { OwnFoods } from "@/food/own-foods";
 import { RecentFoods } from "@/food/recent-foods";
 import { SearchResults } from "@/food/search-results";
@@ -27,6 +29,7 @@ async function AddFood({
   const { date, meal, q } = await searchParams;
   if (!isCalendarDate(date) || !isMeal(meal)) redirect("/");
   const query = typeof q === "string" ? q.trim() : "";
+  const parts = parseMealText(query);
 
   return (
     <>
@@ -47,18 +50,27 @@ async function AddFood({
           maxLength={100}
           required
           autoFocus
+          aria-describedby="hint"
           defaultValue={query}
           key={query}
         />{" "}
         <button className="button">Search</button>
+        <p id="hint">
+          Or type a whole meal, with an amount before each food: 2 eggs and a
+          banana.
+        </p>
       </Form>
       <Suspense>
         {!query && <RecentFoods date={date} meal={meal} />}
-        <OwnFoods query={query} date={date} meal={meal} />
+        {!parts && <OwnFoods query={query} date={date} meal={meal} />}
       </Suspense>
       {query && (
         <Suspense key={query} fallback={<p role="status">Searching…</p>}>
-          <SearchResults query={query} date={date} meal={meal} />
+          {parts ? (
+            <MealResults parts={parts} date={date} meal={meal} />
+          ) : (
+            <SearchResults query={query} date={date} meal={meal} />
+          )}
         </Suspense>
       )}
     </>

@@ -11,6 +11,7 @@ import {
   saveCustomFood,
 } from "./custom-foods";
 import {
+  addEntries,
   addEntry,
   changeQuantity,
   copyEntries,
@@ -34,6 +35,18 @@ export async function addEntryAction(input: unknown): Result {
       : badAmount;
   // No refresh() here: it would repeat the USDA search on the page being left.
   await addEntry(await getDb(), await userIdForSave(), entry);
+  return {};
+}
+
+/** Adds a typed meal after the user checked it. */
+export async function addMealAction(input: unknown): Result {
+  const foods = Array.isArray(input) ? input.slice(0, 51) : [];
+  const entries = foods.map(parseEntry).filter((entry) => entry !== null);
+  if (!entries.length || entries.length > 50 || entries.length < foods.length)
+    return {
+      error: "Enter an amount above 0, up to 10,000, for every food.",
+    };
+  await addEntries(await getDb(), await userIdForSave(), entries);
   return {};
 }
 

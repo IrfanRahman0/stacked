@@ -9,6 +9,9 @@ A calorie and macro tracker that draws your day as a food: every meal adds a lay
 - Animations that play on every scroll, and stop for people who ask their device for less motion.
 - Your own foods, and whole meals saved from the log, ready to add again.
 - Log a past meal or a whole past day again with one press, or pick from your recent foods.
+- Type a whole meal, like “2 eggs and a banana”, and check what was found before saving.
+- Foods you already eat that still fit today, and a week that adapts after a high day.
+- An estimate of what you really burn, from your food and how your weight changes.
 - The last 84 days as a poster of shapes, with your streak, most eaten foods and monthly averages.
 
 Built with Next.js, TypeScript, PostgreSQL, Drizzle and Better Auth.

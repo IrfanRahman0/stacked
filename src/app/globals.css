@@ -238,6 +238,33 @@ main select {
   justify-self: end;
 }
 
+/* A meal typed as text */
+.plain .search p {
+  width: 100%;
+  margin: 0;
+}
+.typed-meal ul {
+  width: 100%;
+}
+.typed-meal li {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+}
+.typed-meal li > .wide {
+  grid-column: 1 / -1;
+}
+.typed-meal input,
+.typed-meal select {
+  width: 100%;
+}
+.typed-meal li > button {
+  justify-self: end;
+}
+
 /* Foods people add themselves */
 summary {
   cursor: pointer;

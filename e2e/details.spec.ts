@@ -112,7 +112,7 @@ for (const width of [320, 390])
       "/login",
     ]) {
       await page.goto(url);
-      await expect(page.locator("main h1")).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const problems = await page.evaluate(() =>
         [...document.querySelectorAll("a, button, input, select, summary")]
           .filter((e) => e.checkVisibility() && e.clientWidth > 1)

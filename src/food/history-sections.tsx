@@ -1,6 +1,8 @@
 import { getCurrentUser } from "@/auth/current-user";
 import { formatDate } from "@/dates";
 import { getDb } from "@/db/client";
+import { estimateBurn } from "@/weights/burn";
+import { listWeights } from "@/weights/weights";
 import { meals } from "./entries";
 import { getHistory } from "./history";
 
@@ -21,7 +23,13 @@ const whole = (value: number) => Math.round(value).toLocaleString("en-US");
 
 export async function HistorySections({ date }: { date: string }) {
   const user = await getCurrentUser();
-  const history = user && (await getHistory(await getDb(), user.id, date));
+  const db = await getDb();
+  const [history, weights] = user
+    ? await Promise.all([
+        getHistory(db, user.id, date),
+        listWeights(db, user.id, date),
+      ])
+    : [null, []];
   if (!history?.months.length)
     return (
       <section data-colors="share">
@@ -32,6 +40,7 @@ export async function HistorySections({ date }: { date: string }) {
 
   const { days, months, mostEaten, streak } = history;
   const logged = days.filter(({ meal }) => meal).length;
+  const burn = estimateBurn(weights, days);
   const top = Math.max(1, ...months.map(({ calories }) => calories));
 
   return (
@@ -121,6 +130,28 @@ export async function HistorySections({ date }: { date: string }) {
         <p className="note">
           Average calories a day, counting only the days you logged.
         </p>
+        <h3>What you really burn</h3>
+        {burn.calories ? (
+          <p className="lede">
+            You burn about{" "}
+            <b>{burn.calories.toLocaleString("en-US")} calories a day</b>,
+            worked out from what you logged and how your weight changed in the
+            last four weeks. It’s an estimate, and gets steadier with more
+            weights.
+          </p>
+        ) : burn.unlikely ? (
+          <p className="lede">
+            Your food and weights from the last four weeks don’t add up yet.
+            Check for a mistyped weight or meals you didn’t log.
+          </p>
+        ) : (
+          <p className="lede">
+            This needs at least four weights spread over three weeks, and food
+            logged on most of those days. So far: {burn.weights}{" "}
+            {burn.weights === 1 ? "weight" : "weights"} and {burn.days}{" "}
+            {burn.days === 1 ? "day" : "days"} of food.
+          </p>
+        )}
       </section>
     </>
   );

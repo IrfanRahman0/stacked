@@ -189,7 +189,7 @@ Your PC has Node, npm, Git and VS Code. It does not have Docker or PostgreSQL.
 | Custom foods and meals | 5, built |
 | Repeat meals: log again, copy a day | 6, built |
 | More detail further down: last 84 days, streak, most eaten, monthly averages | 7, built |
-| What still fits, flexible week, type a meal, real calorie burn | 8 |
+| What still fits, flexible week, type a meal, real calorie burn | 8, built |
 | Online and installable on a phone, only when they say so | 9 |
 
 ## Build order

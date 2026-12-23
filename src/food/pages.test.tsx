@@ -2,15 +2,19 @@ import { isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, test, vi } from "vitest";
 import { getCurrentUser } from "@/auth/current-user";
+import { shiftDate } from "@/dates";
 import { getDb } from "@/db/client";
 import { user } from "@/db/schema";
 import { testDb } from "@/db/test-db";
 import { saveGoals } from "@/goals/goals";
 import { addWater } from "@/water/water";
+import { saveWeight } from "@/weights/weights";
 import { saveCustomFood } from "./custom-foods";
 import { DayLog } from "./day-log";
 import { addEntry, type NewEntry } from "./entries";
 import { HistorySections } from "./history-sections";
+import { MealResults } from "./meal-results";
+import { parseMealText } from "./meal-text";
 import { SearchResults } from "./search-results";
 import { searchFoods } from "./usda";
 
@@ -21,7 +25,10 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => cookie.food && { value: cookie.food } }),
 }));
 vi.mock("next/server", () => ({ connection: async () => {} }));
-vi.mock("./usda", () => ({ searchFoods: vi.fn() }));
+vi.mock("./usda", async (original) => ({
+  ...(await original<typeof import("./usda")>()),
+  searchFoods: vi.fn(),
+}));
 vi.mock("@/db/client", async (original) => ({
   ...(await original<typeof import("@/db/client")>()),
   getDb: vi.fn(),
@@ -249,4 +256,58 @@ test("a high day shows how the week still adds up", async () => {
   expect(text(await day())).toContain(
     "then average 1,900 a day through Sunday",
   );
+});
+
+const nutrition = { calories: 70, protein: 6, carbs: 0, fat: 5 };
+const usda = (name: string) => ({
+  id: 1,
+  name,
+  brand: null,
+  servings: [{ label: "1 whole", nutrition }],
+});
+const typed = async (text: string) =>
+  renderToStaticMarkup(
+    await MealResults({ parts: parseMealText(text)!, date, meal: "lunch" }),
+  );
+
+test("a typed meal finds each food, with the user's own food first", async () => {
+  await logIn();
+  await saveCustomFood(getTestDb(), "u1", { ...banana, name: "Bananas" });
+  await saveCustomFood(getTestDb(), "u1", { ...banana, name: "Banana cake" });
+  vi.mocked(searchFoods).mockImplementation(async (name) => ({
+    ok: true,
+    foods: name === "zzz" ? [] : [usda(`USDA ${name}`)],
+  }));
+  const html = await typed("2 eggs and a banana and 3 zzz");
+  expect(html).toMatch(/USDA eggs.*Bananas.*USDA banana/);
+  expect(html).not.toContain("Banana cake");
+  expect(text(html)).toContain("Nothing found for “zzz”.");
+  expect(text(html)).toContain("140 calories");
+  expect(text(html)).toContain("Add 2 foods");
+});
+
+test("a typed meal says when USDA is unavailable", async () => {
+  vi.mocked(searchFoods).mockResolvedValue({ ok: false });
+  expect(await typed("2 eggs and a banana")).toContain("Your log still works.");
+});
+
+test("the calorie burn says what it needs, then shows", async () => {
+  await logIn();
+  await eat(2000);
+  const html = async () =>
+    text(renderToStaticMarkup(await HistorySections({ date })));
+  expect(await html()).toContain("So far: 0 weights and 1 day of food.");
+  for (let ago = 1; ago <= 21; ago++)
+    await eat(2000, { date: shiftDate(date, -ago) });
+  for (const [ago, pounds] of [
+    [21, 183],
+    [14, 182],
+    [7, 181],
+    [0, 180],
+  ])
+    await saveWeight(getTestDb(), "u1", {
+      date: shiftDate(date, -ago),
+      pounds,
+    });
+  expect(await html()).toContain("You burn about 2,500 calories a day");
 });
