@@ -36,8 +36,7 @@ const units: Record<string, RegExp> = {
   cup: /^cups?$/i,
   tbsp: /^(?:tbsp|tablespoons?)$/i,
   tsp: /^(?:tsp|teaspoons?)$/i,
-  slice: /^slices?$/i,
-  piece: /^pieces?$/i,
+  slice: /^(?:slice|piece)s?$/i, // USDA calls a slice of pizza a piece
   bowl: /^bowls?$/i,
   glass: /^glass(?:es)?$/i,
   can: /^cans?$/i,

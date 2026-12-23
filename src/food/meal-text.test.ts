@@ -57,6 +57,7 @@ test.each([
   [2, "oz", ["1 cup", "g"], 1, 56.7, true],
   [2, "cup", ["1 bowl", "1 cup, cooked", "g"], 1, 2, true],
   [3, "slice", ["2 slices (56 g)", "g"], 0, 1.5, true],
+  [2, "slice", ["1 cup", "1 piece, NFS"], 1, 2, true],
   [2, "tbsp", ["1 Tablespoon", "g"], 0, 2, true],
   [2, "cup", ["1 cupcake", "g"], 0, 2, false],
   [100, "ml", ["1 cup", "g"], 0, 100, false],
