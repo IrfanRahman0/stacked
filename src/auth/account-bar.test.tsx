@@ -14,12 +14,12 @@ test("a new visitor can sign up or log in", async () => {
   const html = await show(null);
   expect(html).toContain('href="/signup"');
   expect(html).toContain('href="/login"');
-  expect(html).not.toContain("Clearing cookies");
 });
 
-test("a guest is warned, and gets no log out button that would lose their data", async () => {
+test("a guest can sign up or log in, but not log out, which would lose their data", async () => {
   const html = await show({ id: "g", name: "Anonymous", isGuest: true });
-  expect(html).toContain("Clearing cookies will lose it.");
+  expect(html).toContain('href="/login"');
+  expect(html).not.toContain("Anonymous");
   expect(html).toContain('href="/signup"');
   expect(html).not.toContain("Log out");
 });

@@ -6,20 +6,19 @@ export async function AccountBar() {
   const user = await getCurrentUser();
   if (user && !user.isGuest) {
     return (
-      <p className="account">
-        {user.name} <LogOutButton />
-      </p>
+      <div className="account">
+        <span>{user.name}</span> <LogOutButton />
+      </div>
     );
   }
   return (
     <div className="account">
-      {user && (
-        <p>Your data is only in this browser. Clearing cookies will lose it.</p>
-      )}
-      <p>
-        <Link href="/signup">Save your data with an account</Link>{" "}
-        <Link href="/login">Log in</Link>
-      </p>
+      <Link href="/signup" className="bubble">
+        Sign up
+      </Link>
+      <Link href="/login" className="bubble">
+        Log in
+      </Link>
     </div>
   );
 }

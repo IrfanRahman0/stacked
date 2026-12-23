@@ -8,7 +8,11 @@ const getTestDb = testDb();
 
 // Real failures from the login library, so a renamed code breaks this test.
 test.each([
-  ["/sign-in/email", { password: "wrong-password" }, "Wrong email or password."],
+  [
+    "/sign-in/email",
+    { password: "wrong-password" },
+    "Wrong email or password.",
+  ],
   ["/sign-up/email", {}, "That email already has an account. Log in instead."],
   ["/sign-up/email", { password: "short" }, "Use at least 8 characters."],
   ["/sign-in/email", { email: "ada@nowhere" }, "Enter a valid email address."],

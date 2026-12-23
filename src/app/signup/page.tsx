@@ -16,9 +16,14 @@ export default function SignupPage() {
       <p>Anything you saved as a guest moves into your account.</p>
       <AuthForm mode="signup" />
       <p>
-        Already have an account? <Link href="/login">Log in</Link>
+        Already have an account?{" "}
+        <Link href="/login" className="button">
+          Log in
+        </Link>
       </p>
-      <Link href="/">Back to the tracker</Link>
+      <Link href="/" className="button">
+        Back to the tracker
+      </Link>
     </main>
   );
 }

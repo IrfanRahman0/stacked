@@ -8,16 +8,16 @@ export function LogOutButton() {
 
   async function logOut() {
     setFailed(false);
-    const { error } = await authClient
-      .signOut()
-      .catch(() => ({ error: true }));
+    const { error } = await authClient.signOut().catch(() => ({ error: true }));
     if (error) setFailed(true);
     else reloadHome();
   }
 
   return (
     <>
-      <button onClick={logOut}>Log out</button>
+      <button className="bubble" onClick={logOut}>
+        Log out
+      </button>
       <span role="alert">
         {failed && "You are still logged in. Try logging out again."}
       </span>

@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { AccountBar } from "@/auth/account-bar";
 import { isCalendarDate } from "@/dates";
 import { DayLog } from "@/food/day-log";
 import { OpenToday } from "@/food/open-today";
@@ -10,9 +9,6 @@ import { WeightSection } from "@/weights/weight-section";
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main>
-      <Suspense>
-        <AccountBar />
-      </Suspense>
       <Suspense fallback={<p className="loading">Loading…</p>}>
         <Day searchParams={searchParams} />
       </Suspense>

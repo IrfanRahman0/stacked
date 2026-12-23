@@ -8,5 +8,5 @@ import { localDate } from "@/dates";
 export function OpenToday() {
   const router = useRouter();
   useEffect(() => router.replace(`/?date=${localDate()}`), [router]);
-  return <p>Loading…</p>;
+  return <p className="loading">Loading…</p>;
 }

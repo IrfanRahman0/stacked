@@ -10,7 +10,7 @@ body {
   background: var(--page);
   color: var(--ink);
   font:
-    400 1.0625rem/1.5 var(--text),
+    600 1.0625rem/1.4 var(--text),
     sans-serif;
   -webkit-font-smoothing: antialiased;
   transition:
@@ -50,7 +50,7 @@ button {
 }
 .styles {
   display: flex;
-  margin-right: -0.6rem;
+  margin-left: auto;
 }
 .styles button {
   display: flex;
@@ -67,17 +67,27 @@ button {
   box-shadow: 0 0 0 1px var(--ink);
 }
 .styles [aria-pressed="true"] {
-  font-weight: 700;
+  font-weight: 800;
 }
 .styles [aria-pressed="true"] i {
   box-shadow:
     0 0 0 2px var(--page),
     0 0 0 4px var(--ink);
 }
-.styles button:hover span {
-  text-decoration: underline;
-}
 @media (max-width: 760px) {
+  /* Two rows; only the second, the style switch, stays while you scroll. */
+  .top {
+    top: -56px;
+  }
+  .top:focus-within {
+    top: 0;
+  }
+  .styles {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+    margin-inline: -0.6rem;
+  }
   .styles span {
     position: absolute;
     width: 1px;
@@ -86,24 +96,42 @@ button {
     clip-path: inset(50%);
   }
 }
-.top a {
+.top > a {
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 800;
   padding-block: 0.6rem;
 }
 .account {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 1.5rem;
-  padding: 0.25rem clamp(1rem, 3vw, 2.75rem);
+  gap: 0.3rem;
+  min-height: 56px;
 }
-.account a,
-.account button {
-  display: inline-block;
-  padding-block: 0.6rem;
-  margin-right: 1rem;
-  text-decoration: underline;
+.account span:not([role]) {
+  max-width: 9rem;
+  margin-right: 0.6rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bubble {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.3rem;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--page);
+  font-weight: 700;
+  transition: transform 0.25s;
+}
+.bubble:hover:not(:disabled) {
+  transform: scale(0.96);
+}
+.bubble:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 .loading {
   padding: 2rem clamp(1rem, 3vw, 2.75rem);
@@ -111,13 +139,16 @@ button {
 
 /* Buttons and fields */
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1.5px solid currentColor;
   border-radius: 99px;
   padding: 0.55rem 1.1rem;
-  font-weight: 600;
+  font-weight: 700;
   min-height: 44px;
 }
-.button:hover:enabled {
+.button:hover:not(:disabled) {
   background: var(--ink);
   color: var(--page);
 }
@@ -142,7 +173,7 @@ main select {
   color: var(--ink);
 }
 [role="alert"]:not(:empty) {
-  font-weight: 700;
+  font-weight: 800;
   margin-top: 0.5rem;
 }
 
@@ -155,10 +186,8 @@ main select {
   margin-bottom: 1.25rem;
   font-size: clamp(3.6rem, 8vw, 6.5rem);
 }
-.plain a {
-  display: inline-block;
-  padding-block: 0.6rem;
-  text-decoration: underline;
+.plain form ~ p > .button {
+  margin-left: 0.6rem;
 }
 .plain form {
   display: grid;
@@ -169,7 +198,7 @@ main select {
 .plain label {
   display: block;
   margin-bottom: 0.25rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 .plain form > p {
   width: 100%;
@@ -264,7 +293,15 @@ section:last-child {
 }
 .front-head nav a {
   padding-block: 0.6rem;
-  text-decoration: underline;
+}
+.front-head nav a:hover {
+  opacity: 0.7;
+}
+.front-head nav a:first-of-type::before {
+  content: "‹ " / "";
+}
+.front-head nav a:last-of-type::after {
+  content: " ›" / "";
 }
 .stage {
   --height: clamp(17rem, 27vw, 26rem);
@@ -293,7 +330,7 @@ section:last-child {
   background: var(--accent);
   color: var(--on-accent);
   font-size: clamp(1rem, 1.8vw, 1.6rem);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.03em;
   transition: transform 0.25s;
 }
@@ -320,7 +357,7 @@ section:last-child {
 }
 .meter-top h2 {
   font:
-    700 1.2rem/1.5 var(--text),
+    800 1.2rem/1.4 var(--text),
     sans-serif;
   letter-spacing: normal;
 }
@@ -386,7 +423,7 @@ dialog::backdrop {
   place-items: center;
   color: #161616;
   font-size: clamp(0.95rem, 3.6vw, 1.2rem);
-  font-weight: 700;
+  font-weight: 800;
   text-align: center;
   text-transform: capitalize;
 }
@@ -459,7 +496,7 @@ dialog::backdrop {
   padding: 0.6rem 0.4rem;
   border: 2px solid transparent;
   border-radius: 1rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 .looks button:hover {
   border-color: var(--line);
@@ -492,7 +529,7 @@ dialog::backdrop {
   display: flex;
   justify-content: space-between;
   font-size: 1.35rem;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: capitalize;
 }
 .meal li {
@@ -518,9 +555,6 @@ dialog::backdrop {
 .meal summary span {
   margin-left: auto;
 }
-.meal summary:hover {
-  text-decoration: underline;
-}
 .meal form {
   display: flex;
   flex-wrap: wrap;
@@ -532,9 +566,7 @@ dialog::backdrop {
   width: 7rem;
 }
 .meal a {
-  display: inline-block;
-  padding-block: 0.6rem;
-  text-decoration: underline;
+  margin-block: 0.4rem;
 }
 
 /* Where it came from */
@@ -550,7 +582,7 @@ dialog::backdrop {
 }
 .pie text {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   text-anchor: middle;
   dominant-baseline: middle;
 }
@@ -562,12 +594,12 @@ dialog::backdrop {
   padding: 0.9rem 0;
   border-top: 1px solid var(--line);
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 .pie small {
   grid-column: 2;
   font-size: 1rem;
-  font-weight: 400;
+  font-weight: 600;
 }
 
 /* Goals */
@@ -585,7 +617,7 @@ dialog::backdrop {
 .goals label,
 .goals output {
   font-size: 1.2rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 .goals input[type="number"] {
   width: 8rem;
@@ -630,7 +662,7 @@ input[type="range"] {
   background: var(--fill);
   color: var(--on-fill);
   font-size: clamp(0.7rem, 2.4vw, 0.95rem);
-  font-weight: 400;
+  font-weight: 600;
   text-align: center;
 }
 .week [aria-current] b {
@@ -638,7 +670,7 @@ input[type="range"] {
   color: var(--on-accent);
 }
 .week [aria-current] > span {
-  font-weight: 700;
+  font-weight: 800;
 }
 .goal-line {
   position: absolute;

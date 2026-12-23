@@ -216,3 +216,7 @@ The project lives in `C:\Users\Irfan\Calorie Tracker`, outside OneDrive, because
 ## Left to the builder
 
 File layout, component structure, exact page addresses, chart library, and the wording of messages.
+
+## Text and links (chosen 2026-12-22)
+
+Text is Inter Tight, semibold or bolder everywhere. Nothing is underlined, not even on hover: links are bubbles or plain bold text. Sign up and Log in are solid bubbles in the top bar. The warning that a guest's data is only in this browser was removed on request.

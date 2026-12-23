@@ -30,7 +30,9 @@ async function AddFood({
     <>
       <h1>Add to {meal}</h1>
       <p>
-        <Link href={`/?date=${date}`}>Back to the day</Link>
+        <Link className="button" href={`/?date=${date}`}>
+          Back to the day
+        </Link>
       </p>
       <Form action="/add" className="search">
         <input type="hidden" name="date" value={date} />

@@ -173,7 +173,10 @@ export async function DayLog({ date }: { date: string }) {
                       <EntryRow key={entry.id} entry={entry} />
                     ))}
                 </ul>
-                <Link href={`/add?date=${date}&meal=${meal}`}>
+                <Link
+                  className="button"
+                  href={`/add?date=${date}&meal=${meal}`}
+                >
                   Add food to {meal}
                 </Link>
               </div>

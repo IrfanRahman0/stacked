@@ -4,9 +4,7 @@ import { addBanana } from "./helpers";
 test.use({ viewport: { width: 375, height: 800 } });
 
 for (const name of ["Add food", "Change food"])
-  test(`going back with "${name}" open closes it`, async ({
-    page,
-  }) => {
+  test(`going back with "${name}" open closes it`, async ({ page }) => {
     await page.goto("/");
     await addBanana(page, "Breakfast");
     await page.getByRole("button", { name, exact: true }).click();

@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import {
-  Schibsted_Grotesk,
-  Sofia_Sans_Extra_Condensed,
-} from "next/font/google";
+import { Inter_Tight, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
+import { AccountBar } from "@/auth/account-bar";
 import { StyleSwitch } from "@/look/style-switch";
 import { applySavedStyle } from "@/look/styles";
 import "./globals.css";
 
-const text = Schibsted_Grotesk({ subsets: ["latin"], variable: "--text" });
+const text = Inter_Tight({ subsets: ["latin"], variable: "--text" });
 const headings = Sofia_Sans_Extra_Condensed({
   subsets: ["latin"],
   variable: "--headings",
@@ -33,6 +32,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="top">
           <Link href="/">Stacked</Link>
           <StyleSwitch />
+          <Suspense fallback={<div className="account" />}>
+            <AccountBar />
+          </Suspense>
         </header>
         {children}
       </body>

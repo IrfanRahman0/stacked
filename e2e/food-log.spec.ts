@@ -38,8 +38,16 @@ for (const [size, width] of [
     await expect(day).toHaveText("2,078 calories left");
 
     async function nothingSticksOut() {
+      const underlined = await page.evaluate(() =>
+        [...document.querySelectorAll("body *")]
+          .filter((e) =>
+            getComputedStyle(e).textDecorationLine.includes("underline"),
+          )
+          .map((e) => e.textContent),
+      );
+      expect(underlined).toEqual([]);
       const sideways = await page.evaluate(() =>
-        [...document.querySelectorAll("main input, main button, main select")]
+        [...document.querySelectorAll("input, button, select, .top a")]
           .filter((e) => e.getBoundingClientRect().right > innerWidth)
           .map((e) => e.id || e.textContent),
       );
@@ -58,9 +66,7 @@ for (const [size, width] of [
     await page.reload();
     await everythingIsThere();
 
-    await page
-      .getByRole("link", { name: "Save your data with an account" })
-      .click();
+    await page.getByRole("link", { name: "Sign up" }).click();
     await nothingSticksOut();
     await page.getByLabel("Name").fill("Ada");
     await page.getByLabel("Email").fill(`ada-${size}@example.com`);
