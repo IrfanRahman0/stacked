@@ -9,6 +9,8 @@ const messages: Record<string, string> = {
   account_not_linked:
     "You already have an account with this email. Log in with your password.",
   access_denied: "You stopped before Google was done. Nothing changed.",
+  INVALID_TOKEN:
+    "This link has expired or was already used. Ask for a new one.",
   VALIDATION_ERROR: "Enter a valid email address.",
 };
 

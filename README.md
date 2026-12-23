@@ -53,7 +53,7 @@ Never run two copies of the app at once. They would share the database folder an
 
 ## Online
 
-With `DATABASE_URL` set, the site uses that PostgreSQL database instead of PGlite. Vercel runs `npm run db:migrate` before each release (see `vercel.json`), so the site itself never changes the online tables. It needs `DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` and `USDA_API_KEY`; the two `GOOGLE_` values in `.env.example` are optional.
+With `DATABASE_URL` set, the site uses that PostgreSQL database instead of PGlite. Vercel runs `npm run db:migrate` before each release (see `vercel.json`), so the site itself never changes the online tables. It needs `DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` and `USDA_API_KEY`; the two `GOOGLE_` and two `GMAIL_` values in `.env.example` are optional. Without them, Continue with Google and the password reset are not shown.
 
 Logins, food searches and new guests are limited per network address (`src/auth/auth.ts` and `src/limits.ts`). `src/safe-log.ts` keeps what people enter out of the error logs.
 

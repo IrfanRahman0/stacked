@@ -8,7 +8,8 @@ import { rateLimit } from "@/db/schema";
 const HOUR = 60 * 60_000;
 // USDA allows 1,000 requests an hour for the whole site, two for each search.
 // Guests: high enough for a school or an office that shares one address.
-const most = { search: 60, guest: 30 };
+// Resets are counted for each account, so nobody's inbox can be flooded.
+const most = { search: 60, guest: 30, reset: 3 };
 
 /** Counts something an address does, and says if it is still within the limit. */
 export async function allow(

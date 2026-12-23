@@ -15,7 +15,11 @@ for (const [size, width] of [
     page,
   }) => {
     const errors: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on(
+      "console",
+      (m) =>
+        m.type() === "error" && errors.push(`${m.text()} ${m.location().url}`),
+    );
     page.on("pageerror", (error) => errors.push(error.message));
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
@@ -71,7 +75,9 @@ for (const [size, width] of [
     await page.getByRole("link", { name: "Sign up" }).click();
     await nothingSticksOut();
     await page.getByRole("textbox", { name: "Name" }).fill("Ada");
-    await page.getByLabel("Email").fill(`ada-${size}@example.com`);
+    await page
+      .getByLabel("Email")
+      .fill(`ada-${size}-${Date.now()}@example.com`);
     await page.getByLabel("Password").fill("only-for-this-test");
     await page.getByRole("button", { name: "Sign up" }).click();
     await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();

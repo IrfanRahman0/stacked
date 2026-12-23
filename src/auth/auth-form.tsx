@@ -1,6 +1,7 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import Link from "next/link";
+import { type FormEvent, useId, useState } from "react";
 import { authClient, reloadHome } from "./client";
 import { errorMessage } from "./error-message";
 
@@ -8,13 +9,17 @@ import { errorMessage } from "./error-message";
 export function AuthForm({
   mode,
   google,
+  reset,
   failed,
 }: {
   mode: "login" | "signup";
   google: boolean;
+  reset: boolean;
   failed?: string;
 }) {
   const signingUp = mode === "signup";
+  // Next keeps the last page in the document, so a fixed id could exist twice.
+  const id = useId();
   const [error, setError] = useState(
     failed ? errorMessage({ code: failed }) : "",
   );
@@ -67,14 +72,14 @@ export function AuthForm({
     <form method="post" onSubmit={submit}>
       {signingUp && (
         <p>
-          <label htmlFor="name">Name</label>
-          <input id="name" name="name" autoComplete="name" required />
+          <label htmlFor={id + "name"}>Name</label>
+          <input id={id + "name"} name="name" autoComplete="name" required />
         </p>
       )}
       <p>
-        <label htmlFor="email">Email</label>
+        <label htmlFor={id + "email"}>Email</label>
         <input
-          id="email"
+          id={id + "email"}
           name="email"
           type="email"
           autoComplete="username"
@@ -82,11 +87,11 @@ export function AuthForm({
         />
       </p>
       <p>
-        <label htmlFor="password">
+        <label htmlFor={id + "password"}>
           Password{signingUp && " (at least 8 characters)"}
         </label>
         <input
-          id="password"
+          id={id + "password"}
           name="password"
           type="password"
           autoComplete={signingUp ? "new-password" : "current-password"}
@@ -95,7 +100,7 @@ export function AuthForm({
           required
         />
       </p>
-      {signingUp && (
+      {signingUp && !reset && (
         <p>
           There&apos;s no password reset yet, so keep your password somewhere
           safe{google && ", or continue with Google"}.
@@ -113,6 +118,11 @@ export function AuthForm({
         >
           Continue with Google
         </button>
+      )}
+      {!signingUp && reset && (
+        <Link href="/forgot-password" className="button">
+          Forgot password?
+        </Link>
       )}
       <p role="alert">{error}</p>
     </form>

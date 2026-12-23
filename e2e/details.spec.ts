@@ -120,6 +120,8 @@ for (const width of [320, 390])
       "/signup",
       "/login",
       "/privacy",
+      "/forgot-password",
+      "/reset-password?token=x",
     ]) {
       await page.goto(url);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

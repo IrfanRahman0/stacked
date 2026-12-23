@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuthForm } from "@/auth/auth-form";
+import { canEmail } from "@/auth/email";
 import { googleLogin } from "@/auth/google";
 import { SkipIfLoggedIn } from "@/auth/skip-if-logged-in";
 
@@ -38,6 +39,7 @@ async function LoginForm({
     <AuthForm
       mode="login"
       google={!!googleLogin()}
+      reset={canEmail()}
       failed={typeof error === "string" ? error : undefined}
     />
   );

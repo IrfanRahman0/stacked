@@ -24,6 +24,7 @@ export default defineConfig({
   },
   webServer: [
     { command: "node e2e/fake-usda.mjs", port: 3101 },
+    { command: "node e2e/fake-email.mjs", port: 3102 },
     {
       command: "npx next start -H 127.0.0.1 -p 3100",
       url: `${site}/api/health`,
@@ -34,6 +35,8 @@ export default defineConfig({
         BETTER_AUTH_SECRET: "only-for-tests-only-for-tests-only-for-tests",
         USDA_API_URL: "http://127.0.0.1:3101",
         USDA_API_KEY: "not-a-real-key",
+        GMAIL_ADDRESS: "stacked@example.com",
+        EMAIL_SERVER: "smtp://127.0.0.1:3103",
         GOOGLE_CLIENT_ID: "not-a-real-id",
         GOOGLE_CLIENT_SECRET: "not-a-real-secret",
       },

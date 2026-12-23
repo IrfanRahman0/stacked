@@ -22,7 +22,7 @@
 
 - **Vercel Hobby and Neon Free.** Both cost $0 and stop when a limit is reached instead of billing. Checked 2026-12-23: Vercel allows 1 million function calls and 100 GB a month, for personal, non-commercial use only. Neon allows 1 GB of storage and 100 compute-hours a month, and sleeps after 5 quiet minutes. **Cost:** the first visit after a quiet spell is slower, and charging money for Stacked would need a paid plan.
 - **"Continue with Google" beside email and password.** It is the easiest sign-up, and there is no password to forget. It needs a free Google Cloud project, so it is its own task and the launch does not wait for it.
-- **No password reset by email yet.** Sending email to anyone needs an email service and most likely a domain of our own. **Cost:** someone who forgets an email password cannot get back in. The sign-up form says so and points to Google. Add it if a domain is bought.
+- **Password reset by email, through a free Gmail account made for Stacked** (asked for by Irfan on 2026-12-23). It needs no domain. The link works once, for an hour, and logs out everyone who used the old password. **Cost:** a Gmail account sends about 500 emails a day, and some may land in spam. Without the two `GMAIL_` values, the reset is not offered and the sign-up form says so.
 - **A Google login never joins an existing password account by itself.** Better Auth's default. Otherwise someone could register another person's email first and wait for them.
 - **Limits are per network address and stored in the database,** because Vercel runs several copies of the site that share no memory. The address comes from `x-forwarded-for`, which Vercel overwrites, so visitors cannot fake it.
 - **Changed while building:** 30 new guests an hour instead of 10, because a school or phone network can share one address. The phone keeps the page clear of the notch by itself, so no safe-area code. The privacy page holds the delete button.
@@ -112,6 +112,7 @@
 - [ ] **Irfan, with each screen explained:** in Vercel, for Production only, enter `DATABASE_URL` (from Neon, the pooled one), `BETTER_AUTH_URL` (the site's address), `USDA_API_KEY`, and a new `BETTER_AUTH_SECRET` made by a command that copies it without showing it. Pick the Vercel region nearest the Neon one.
 - [ ] Merge to `main` and upload. From then on every upload to `main` updates the live site.
 - [ ] Check on the live site with a made-up account: sign up, log a food, log out, log in, search, the limits, delete the account. Check the log for private values and `/api/health`.
+- [ ] **Irfan:** create a Gmail account for Stacked, turn on 2-Step Verification, make an app password, and enter both values in Vercel. Then try a reset with a real email.
 - [ ] **Irfan, optional:** create the Google login and enter its two values. If Google refuses the free `vercel.app` address, leave the button off until there is a domain.
 - [ ] **Irfan:** open it on the phone, log in, then add it to the home screen. On an iPhone, log in again inside the app, since it does not share Safari's login.
 

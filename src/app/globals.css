@@ -307,6 +307,7 @@ summary.button::marker {
   padding: 0 clamp(1rem, 3vw, 2.75rem) 2rem;
 }
 .plain p + p,
+.plain form ~ a,
 .choices {
   margin-top: 0.75rem;
 }

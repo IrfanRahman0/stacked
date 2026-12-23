@@ -28,7 +28,8 @@ export default function PrivacyPage() {
       </p>
       <p>
         When you search for a food, the words you type go to the US Department
-        of Agriculture&apos;s food database, without your name or email.
+        of Agriculture&apos;s food database, without your name or email. If you
+        ask for a new password, the email is sent through Gmail.
       </p>
       <h2>Deleting it</h2>
       <p>

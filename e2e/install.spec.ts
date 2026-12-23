@@ -17,6 +17,8 @@ test("a phone can put Stacked on its home screen", async ({
   const apple = page.locator('link[rel="apple-touch-icon"]');
   await expect(apple).toHaveAttribute("href", /icon-192\.png/);
 
+  // Some browsers ask for this one without being told to.
+  manifest.icons.push({ src: "/favicon.ico", sizes: "192x192" });
   for (const { src, sizes } of manifest.icons) {
     const real = await page.evaluate(async (src) => {
       const image = new Image();
