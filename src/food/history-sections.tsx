@@ -32,7 +32,7 @@ export async function HistorySections({ date }: { date: string }) {
     : [null, []];
   if (!history?.months.length)
     return (
-      <section data-colors="share">
+      <section data-colors="weight">
         <h2 data-move="lift">Your last 84 days</h2>
         <p>Add a food to start your history.</p>
       </section>
@@ -45,7 +45,7 @@ export async function HistorySections({ date }: { date: string }) {
 
   return (
     <>
-      <section data-colors="share">
+      <section data-colors="weight">
         <h2 data-move="lift">Your last 84 days</h2>
         <p className="lede">
           One shape for each day, oldest first. The color shows which meal you
@@ -109,7 +109,7 @@ export async function HistorySections({ date }: { date: string }) {
         )}
       </section>
 
-      <section data-colors="front">
+      <section data-colors="weight">
         <h2 data-move="lift">Month by month</h2>
         <ul className="months">
           {months.map(({ month, calories }) => (

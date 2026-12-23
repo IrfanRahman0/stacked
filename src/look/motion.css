@@ -71,6 +71,57 @@
   transform-origin: bottom;
 }
 
+/* A color can only fade once the browser knows it is one. */
+@property --page {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+@property --panel {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+@property --line {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+@property --track {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+@property --fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+@property --on-fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+@property --on-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+@property --fat {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
 @property --sweep {
   syntax: "<angle>";
   inherits: false;

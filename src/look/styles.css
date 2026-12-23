@@ -198,11 +198,8 @@
   --line: #ffffff44;
 }
 
-/* Keeps the end of Black gentle, so it doesn't flash. */
-[data-style="black"] [data-tone="weight"] {
-  transition-duration: 1.2s;
-}
 /* Some meal colors match a page color here, and that changes as you scroll. */
+[data-style="black"] .days path,
 [data-style="white"] .days path,
 [data-style="ember"] .days path {
   stroke: var(--ink);

@@ -118,3 +118,56 @@ test("with reduced motion nothing moves and everything shows", async ({
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   await expect(page.locator('[data-motion="wait"]')).toHaveCount(0);
 });
+
+for (const width of [390, 1280])
+  test(`at ${width} wide each color gets a long stretch of its own`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 780 });
+    await open(page);
+    await addBanana(page, "Breakfast");
+    await expect(page.getByText("Month by month")).toBeAttached();
+    const stretches = await page.evaluate(() => {
+      const found: { colors: string; tall: number }[] = [];
+      for (const section of document.querySelectorAll<HTMLElement>(
+        "main [data-colors]",
+      )) {
+        const colors = section.dataset.colors!;
+        if (found.at(-1)?.colors !== colors) found.push({ colors, tall: 0 });
+        found.at(-1)!.tall += section.offsetHeight;
+      }
+      return found;
+    });
+    expect(stretches.map(({ colors }) => colors)).toEqual([
+      "front",
+      "share",
+      "week",
+      "weight",
+    ]);
+    for (const { colors, tall } of stretches)
+      expect(tall, colors).toBeGreaterThan(1000);
+  });
+
+test("every color fades into the next, lines and buttons too", async ({
+  page,
+}) => {
+  await open(page);
+  const steps = await page.evaluate(async () => {
+    const seen = {
+      "--page": new Set(),
+      "--ink": new Set(),
+      "--fill": new Set(),
+    };
+    document
+      .querySelector('[data-colors="week"]')!
+      .scrollIntoView({ behavior: "instant" });
+    for (const end = performance.now() + 1500; performance.now() < end;) {
+      await new Promise(requestAnimationFrame);
+      const now = getComputedStyle(document.querySelector("main")!);
+      for (const [name, values] of Object.entries(seen))
+        values.add(now.getPropertyValue(name));
+    }
+    return Object.values(seen).map(({ size }) => size);
+  });
+  for (const size of steps) expect(size).toBeGreaterThan(8);
+});

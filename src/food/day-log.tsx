@@ -228,7 +228,7 @@ export async function DayLog({ date }: { date: string }) {
         </div>
       </section>
 
-      <section data-colors="week">
+      <section data-colors="share">
         <h2 data-move="lift">What still fits</h2>
         <p className="lede">
           {left <= 0
@@ -247,7 +247,7 @@ export async function DayLog({ date }: { date: string }) {
         <SharePie {...total(entries)} />
       </section>
 
-      <section data-colors="front">
+      <section data-colors="week">
         <h2 data-move="lift">Goals</h2>
         <GoalsForm key={date} date={date} goals={goals} saved={saved} />
       </section>
