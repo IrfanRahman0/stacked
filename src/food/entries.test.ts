@@ -209,12 +209,12 @@ test("recent foods: newest first, each once, with its latest numbers", async () 
   });
 });
 
-test("recent foods stop at eight and skip the user's saved foods", async () => {
+test("recent foods stop at five and skip the user's saved foods", async () => {
   const db = getTestDb();
   for (let n = 1; n <= 10; n++)
     await addEntry(db, "u1", { ...egg, name: `Food ${n}` });
   await saveCustomFood(db, "u1", { ...egg, name: "Food 10" });
   await saveCustomFood(db, "u2", { ...egg, name: "Food 9" });
   const names = (await listRecentFoods(db, "u1")).map((food) => food.name);
-  expect(names).toEqual([9, 8, 7, 6, 5, 4, 3, 2].map((n) => `Food ${n}`));
+  expect(names).toEqual([9, 8, 7, 6, 5].map((n) => `Food ${n}`));
 });

@@ -53,8 +53,8 @@ async function AddFood({
         <button className="button">Search</button>
       </Form>
       <Suspense>
-        <OwnFoods query={query} date={date} meal={meal} />
         {!query && <RecentFoods date={date} meal={meal} />}
+        <OwnFoods query={query} date={date} meal={meal} />
       </Suspense>
       {query && (
         <Suspense key={query} fallback={<p role="status">Searching…</p>}>

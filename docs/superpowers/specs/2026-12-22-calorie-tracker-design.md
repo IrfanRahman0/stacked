@@ -57,7 +57,7 @@ Every page and every data request works only on the current user's own data, gue
 - Editing or deleting one never changes days already logged.
 
 ### Repeat meals
-- "Recent" on the Add food page lists the last eight different foods the user logged. It is made from the log, so searches that led to nothing are not kept.
+- "Recent" on the Add food page lists the last five different foods the user logged. It is made from the log, so searches that led to nothing are not kept.
 - "Log again today" on any past meal adds its foods to today.
 - "Copy this day to today" adds every food from a past day to today. It adds to today and never replaces what is there. Copying to any other day was dropped on 2026-12-22, to keep it to one press.
 

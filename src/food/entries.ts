@@ -158,7 +158,7 @@ export async function listRecentFoods(db: Db, userId: string) {
     })
     .from(latest)
     .orderBy(desc(latest.createdAt))
-    .limit(8);
+    .limit(5);
 }
 
 /** Calories for each day of the week that holds this date, Monday first. */
