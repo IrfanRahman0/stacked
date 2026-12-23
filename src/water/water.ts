@@ -2,8 +2,6 @@ import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { water } from "@/db/schema";
 
-export const glassMl = 250;
-
 /** One statement, so quick presses can't overwrite each other. */
 export async function addWater(
   db: Db,

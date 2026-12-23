@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { Schibsted_Grotesk, Sofia_Sans_Extra_Condensed } from "next/font/google";
+import {
+  Schibsted_Grotesk,
+  Sofia_Sans_Extra_Condensed,
+} from "next/font/google";
+import Link from "next/link";
+import { StyleSwitch } from "@/look/style-switch";
 import { applySavedStyle } from "@/look/styles";
 import "./globals.css";
 
@@ -25,6 +30,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <script dangerouslySetInnerHTML={{ __html: applySavedStyle }} />
+        <header className="top">
+          <Link href="/">Calorie tracker</Link>
+          <StyleSwitch />
+        </header>
         {children}
       </body>
     </html>

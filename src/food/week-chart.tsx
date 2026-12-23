@@ -1,0 +1,43 @@
+import { formatDate } from "@/dates";
+
+export function WeekChart(props: {
+  week: { date: string; calories: number }[];
+  date: string;
+  goal: number;
+}) {
+  const { week, date, goal } = props;
+  if (week.every(({ calories }) => calories === 0))
+    return <p>Add a food to see your week, day by day.</p>;
+  const top = Math.max(goal, ...week.map(({ calories }) => calories)) * 1.1;
+  const goalText = goal.toLocaleString("en-US");
+
+  return (
+    <>
+      <ul className="week">
+        {week.map((day) => (
+          <li
+            key={day.date}
+            aria-current={day.date === date ? "date" : undefined}
+          >
+            <span>
+              {formatDate(day.date, { weekday: "short" })}
+              {day.calories === 0 && (
+                <span className="sr-only">: Nothing logged</span>
+              )}
+            </span>
+            {day.calories > 0 && (
+              <b style={{ height: `${(day.calories / top) * 100}%` }}>
+                {Math.round(day.calories).toLocaleString("en-US")}
+              </b>
+            )}
+          </li>
+        ))}
+        <i
+          className="goal-line"
+          style={{ bottom: `calc(2rem + (100% - 2rem) * ${goal / top})` }}
+        />
+      </ul>
+      <p className="note">Dashed line: your goal of {goalText}.</p>
+    </>
+  );
+}

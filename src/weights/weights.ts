@@ -1,6 +1,6 @@
-import { desc, eq } from "drizzle-orm";
+import { and, asc, between, eq } from "drizzle-orm";
 import type { Db } from "@/db/client";
-import { isCalendarDate } from "@/dates";
+import { isCalendarDate, shiftDate } from "@/dates";
 import { weights } from "@/db/schema";
 
 export type Weight = { date: string; pounds: number };
@@ -30,11 +30,20 @@ export async function saveWeight(db: Db, userId: string, weight: Weight) {
     });
 }
 
-export function listWeights(db: Db, userId: string): Promise<Weight[]> {
+/** The 90 days up to this date, oldest first. */
+export function listWeights(
+  db: Db,
+  userId: string,
+  date: string,
+): Promise<Weight[]> {
   return db
     .select({ date: weights.date, pounds: weights.pounds })
     .from(weights)
-    .where(eq(weights.userId, userId))
-    .orderBy(desc(weights.date))
-    .limit(7);
+    .where(
+      and(
+        eq(weights.userId, userId),
+        between(weights.date, shiftDate(date, -89), date),
+      ),
+    )
+    .orderBy(asc(weights.date));
 }

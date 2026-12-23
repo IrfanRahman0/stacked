@@ -1,53 +1,207 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { getCurrentUser } from "@/auth/current-user";
-import { shiftDate } from "@/dates";
+import { formatDate, shiftDate } from "@/dates";
 import { getDb } from "@/db/client";
-import { listEntries, meals, total } from "./entries";
+import { getGoals, startingGoals } from "@/goals/goals";
+import { GoalsForm } from "@/goals/goals-form";
+import { WaterBar } from "@/water/water-bar";
+import { getWater } from "@/water/water";
+import { AddRing } from "./add-ring";
+import { type Entry, listEntries, listWeek, meals, total } from "./entries";
 import { EntryRow } from "./entry-row";
 import { FocusDay } from "./focus-day";
+import { MealIcon } from "./meal-icon";
+import { FoodPicker } from "./pictures/food-picker";
+import { FoodPicture, isPicture, pictures } from "./pictures/food-picture";
+import { SharePie } from "./share-pie";
+import { WeekChart } from "./week-chart";
+
+const whole = (value: number) => Math.round(value).toLocaleString("en-US");
+const share = (part: number, all: number) =>
+  `${Math.min(100, (part / all) * 100)}%`;
+
+async function loadDay(date: string) {
+  const user = await getCurrentUser();
+  if (!user)
+    return {
+      entries: [],
+      goals: startingGoals,
+      saved: false,
+      week: [] as { date: string; calories: number }[],
+      water: 0,
+    };
+  const db = await getDb();
+  const [entries, goals, week, water] = await Promise.all([
+    listEntries(db, user.id, date),
+    getGoals(db, user.id, date),
+    listWeek(db, user.id, date),
+    getWater(db, user.id, date),
+  ]);
+  return {
+    entries,
+    goals: goals ?? startingGoals,
+    saved: goals !== null,
+    week,
+    water,
+  };
+}
 
 export async function DayLog({ date }: { date: string }) {
-  const user = await getCurrentUser();
-  const entries = user ? await listEntries(await getDb(), user.id, date) : [];
+  const { entries, goals, saved, week, water } = await loadDay(date);
   const { calories, protein, carbs, fat } = total(entries);
+  const picked = (await cookies()).get("food")?.value;
+  const picture = isPicture(picked) ? picked : "burger";
+  const goal = goals.calories;
+  const weekGoal = goal * 7;
+  const left = Math.round(goal - calories);
+  const weekCalories = week.reduce((sum, day) => sum + day.calories, 0);
+  const weekLeft = Math.round(weekGoal - weekCalories);
 
   return (
-    <section>
-      <h2 id="day" tabIndex={-1}>
-        {new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
-          dateStyle: "full",
-          timeZone: "UTC",
-        })}
-      </h2>
-      <FocusDay />
-      <nav aria-label="Day">
-        <Link href={`/?date=${shiftDate(date, -1)}`}>Previous day</Link>{" "}
-        <Link href="/">Today</Link>{" "}
-        <Link href={`/?date=${shiftDate(date, 1)}`}>Next day</Link>
-      </nav>
-      <p role="status">
-        <strong>{Math.round(calories)} calories</strong> {protein.toFixed(1)} g
-        protein {carbs.toFixed(1)} g carbs {fat.toFixed(1)} g fat
-      </p>
-      {entries.length === 0 && <p>Nothing logged yet.</p>}
-      {meals.map((meal) => (
-        <section key={meal}>
-          <h3 className="capitalize">{meal}</h3>
-          <Link
-            href={`/add?date=${date}&meal=${meal}`}
-            aria-label={`Add food to ${meal}`}
-          >
-            Add food
-          </Link>
-          <ul>
-            {entries
-              .filter((entry) => entry.meal === meal)
-              .map((entry) => (
-                <EntryRow key={entry.id} entry={entry} />
-              ))}
-          </ul>
-        </section>
-      ))}
-    </section>
+    <>
+      <section className="front" data-colors="front">
+        <div className="front-head">
+          <div>
+            <h1 id="day" tabIndex={-1}>
+              {whole(Math.abs(left))} calories {left < 0 ? "over" : "left"}
+            </h1>
+            <nav aria-label="Day">
+              <strong>{formatDate(date)}</strong>
+              <Link href={`/?date=${shiftDate(date, -1)}`}>Previous day</Link>
+              <Link href="/">Today</Link>
+              <Link href={`/?date=${shiftDate(date, 1)}`}>Next day</Link>
+            </nav>
+          </div>
+          <p>
+            {pictures[picture].explain} as you eat, out of {whole(goal)}{" "}
+            calories.
+          </p>
+        </div>
+        <FocusDay />
+
+        <div className="stage">
+          <div>
+            <b className="big">{whole(Math.abs(left))}</b>
+            {left < 0 ? "over" : "left of"} {whole(goal)}
+            <FoodPicker current={picture} entries={entries} goal={goal} />
+          </div>
+          <FoodPicture name={picture} entries={entries} goal={goal} />
+          <AddRing date={date} />
+        </div>
+
+        <div className="meters">
+          <div role="status">
+            <div className="meter-top">
+              <h2>Day</h2>
+              <span>
+                {whole(calories)} of {whole(goal)}
+              </span>
+            </div>
+            <div className="bar">
+              {meals.map((meal) => {
+                const eaten = caloriesIn(entries, meal);
+                return (
+                  eaten > 0 && (
+                    <i
+                      key={meal}
+                      style={{
+                        width: share(eaten, Math.max(goal, calories)),
+                        background: `var(--${meal})`,
+                      }}
+                    />
+                  )
+                );
+              })}
+            </div>
+            <p className="under-bar macros">
+              <Macro color="protein" name="Protein" grams={protein} />
+              <Macro color="carbs" name="Carbs" grams={carbs} />
+              <Macro color="fat" name="Fat" grams={fat} />
+            </p>
+          </div>
+          <div>
+            <div className="meter-top">
+              <h2>Week</h2>
+              <span>
+                {whole(weekCalories)} of {whole(weekGoal)}
+              </span>
+            </div>
+            <div className="bar">
+              <i
+                style={{
+                  width: share(weekCalories, weekGoal),
+                  background: "var(--fill)",
+                }}
+              />
+            </div>
+            <p className="under-bar">
+              {whole(Math.abs(weekLeft))}{" "}
+              {weekLeft < 0 ? "over" : "left through Sunday"}
+            </p>
+          </div>
+          <div>
+            <WaterBar date={date} ml={water} goal={goals.waterMl} />
+          </div>
+        </div>
+      </section>
+
+      <section data-colors="front">
+        <h2>Meals</h2>
+        <div className="meals">
+          {entries.length === 0 && <p>Nothing logged yet.</p>}
+          {meals.map((meal) => (
+            <div
+              key={meal}
+              className="meal"
+              style={{ color: `var(--${meal})` }}
+            >
+              <MealIcon meal={meal} />
+              <div>
+                <h3>
+                  {meal}
+                  <span>{whole(caloriesIn(entries, meal))}</span>
+                </h3>
+                <ul>
+                  {entries
+                    .filter((entry) => entry.meal === meal)
+                    .map((entry) => (
+                      <EntryRow key={entry.id} entry={entry} />
+                    ))}
+                </ul>
+                <Link href={`/add?date=${date}&meal=${meal}`}>
+                  Add food to {meal}
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section data-colors="share">
+        <h2>Where it came from</h2>
+        <SharePie {...total(entries)} />
+      </section>
+
+      <section data-colors="front">
+        <h2>Goals</h2>
+        <GoalsForm key={date} date={date} goals={goals} saved={saved} />
+      </section>
+
+      <section data-colors="week">
+        <h2>Your week</h2>
+        <WeekChart week={week} date={date} goal={goal} />
+      </section>
+    </>
   );
 }
+
+const caloriesIn = (entries: Entry[], meal: string) =>
+  total(entries.filter((entry) => entry.meal === meal)).calories;
+
+const Macro = (props: { color: string; name: string; grams: number }) => (
+  <span>
+    <i className="dot" style={{ background: `var(--${props.color})` }} />
+    {props.name} <b>{whole(props.grams)} g</b>
+  </span>
+);

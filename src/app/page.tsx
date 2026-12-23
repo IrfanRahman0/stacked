@@ -3,22 +3,17 @@ import { AccountBar } from "@/auth/account-bar";
 import { isCalendarDate } from "@/dates";
 import { DayLog } from "@/food/day-log";
 import { OpenToday } from "@/food/open-today";
-import { WeightForm } from "@/weights/weight-form";
-import { WeightList } from "@/weights/weight-list";
+import { Tones } from "@/look/tones";
+import { WeightSection } from "@/weights/weight-section";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main>
-      <h1>Calorie Tracker</h1>
       <Suspense>
         <AccountBar />
       </Suspense>
-      <Suspense fallback={<p>Loading…</p>}>
+      <Suspense fallback={<p className="loading">Loading…</p>}>
         <Day searchParams={searchParams} />
-      </Suspense>
-      <WeightForm />
-      <Suspense fallback={<p>Loading…</p>}>
-        <WeightList />
       </Suspense>
     </main>
   );
@@ -26,5 +21,12 @@ export default function Home({ searchParams }: PageProps<"/">) {
 
 async function Day({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const { date } = await searchParams;
-  return isCalendarDate(date) ? <DayLog date={date} /> : <OpenToday />;
+  if (!isCalendarDate(date)) return <OpenToday />;
+  return (
+    <>
+      <DayLog date={date} />
+      <WeightSection date={date} />
+      <Tones />
+    </>
+  );
 }

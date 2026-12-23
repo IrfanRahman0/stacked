@@ -4,6 +4,8 @@ import { getCurrentUser } from "@/auth/current-user";
 import { getDb } from "@/db/client";
 import { user } from "@/db/schema";
 import { testDb } from "@/db/test-db";
+import { saveGoals } from "@/goals/goals";
+import { addWater } from "@/water/water";
 import { DayLog } from "./day-log";
 import { addEntry, type NewEntry } from "./entries";
 import { SearchResults } from "./search-results";
@@ -11,6 +13,10 @@ import { searchFoods } from "./usda";
 
 vi.mock("@/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+const cookie = vi.hoisted(() => ({ food: undefined as string | undefined }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => cookie.food && { value: cookie.food } }),
+}));
 vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("./usda", () => ({ searchFoods: vi.fn() }));
 vi.mock("@/db/client", async (original) => ({
@@ -21,7 +27,10 @@ vi.mock("@/db/client", async (original) => ({
 const getTestDb = testDb();
 const date = "2026-12-01";
 const text = (html: string) =>
-  html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  html
+    .replace(/<title>.*?<\/title>/g, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ");
 const day = async () => renderToStaticMarkup(await DayLog({ date }));
 const results = async (query: string) =>
   renderToStaticMarkup(await SearchResults({ query, date, meal: "lunch" }));
@@ -29,6 +38,7 @@ const results = async (query: string) =>
 beforeEach(() => {
   vi.mocked(getDb).mockResolvedValue(getTestDb());
   vi.mocked(getCurrentUser).mockResolvedValue(null);
+  cookie.food = undefined;
 });
 
 test("an empty day says so and offers to add to every meal", async () => {
@@ -40,7 +50,18 @@ test("an empty day says so and offers to add to every meal", async () => {
     expect(html).toContain(`href="/add?date=${date}&amp;meal=${meal}"`);
 });
 
-test("the day shows its foods and totals", async () => {
+const banana: NewEntry = {
+  date,
+  meal: "breakfast",
+  name: "Banana, raw",
+  serving: "1 banana",
+  quantity: 2,
+  calories: 122.22,
+  protein: 0.93,
+  carbs: 28.61,
+  fat: 0.36,
+};
+async function logIn() {
   await getTestDb()
     .insert(user)
     .values({ id: "u1", name: "Ada", email: "ada@example.com" });
@@ -49,27 +70,74 @@ test("the day shows its foods and totals", async () => {
     name: "Ada",
     isGuest: false,
   });
-  const banana: NewEntry = {
-    date,
-    meal: "breakfast",
-    name: "Banana, raw",
-    serving: "1 banana",
-    quantity: 2,
-    calories: 122.22,
-    protein: 0.93,
-    carbs: 28.61,
-    fat: 0.36,
-  };
+}
+const eat = (calories: number, change: Partial<NewEntry> = {}) =>
+  addEntry(getTestDb(), "u1", { ...banana, quantity: 1, calories, ...change });
+
+test("the day shows its foods and totals", async () => {
+  await logIn();
   await addEntry(getTestDb(), "u1", banana);
   await addEntry(getTestDb(), "u1", { ...banana, meal: "dinner", quantity: 1 });
 
   const html = await day();
-  expect(text(html)).toContain(
-    "367 calories 2.8 g protein 85.8 g carbs 1.1 g fat",
-  );
-  expect(text(html)).toContain("244 calories");
+  expect(text(html)).toContain("367 of 2,000");
+  expect(text(html)).toContain("Protein 3 g Carbs 86 g Fat 1 g");
+  expect(text(html)).toContain("244");
   expect(html).toContain('aria-label="Delete Banana, raw from dinner"');
   expect(html).not.toContain("Nothing logged yet.");
+});
+
+test("a new visitor sees the page with the starting goals", async () => {
+  const html = text(await day());
+  expect(html).toContain("2,000 calories left");
+  expect(html).toContain("0 of 2 liters");
+  expect(html).toContain("0 of 14,000");
+});
+
+test.each([
+  [854, "1,146 calories left"],
+  [2000, "0 calories left"],
+  [2123, "123 calories over"],
+])("after %i calories it says %s", async (calories, words) => {
+  await logIn();
+  await eat(calories);
+  expect(text(await day())).toContain(words);
+});
+
+test("the daily bar gives each meal its share, and stops at full", async () => {
+  await logIn();
+  await eat(3000);
+  await eat(1000, { meal: "snacks" });
+  const html = await day();
+  expect(html).toContain('style="width:75%;background:var(--breakfast)"');
+  expect(html).toContain('style="width:25%;background:var(--snacks)"');
+  expect(text(html)).toContain("4,000 of 2,000");
+});
+
+test("the week and the goals saved for it are used", async () => {
+  await logIn();
+  await saveGoals(getTestDb(), "u1", date, {
+    calories: 2200,
+    waterMl: 2500,
+    pounds: null,
+  });
+  await eat(9000, { date: "2026-11-30" });
+  await eat(9000);
+  for (let glass = 0; glass < 5; glass++)
+    await addWater(getTestDb(), "u1", date, 250);
+  const html = await day();
+  expect(text(html)).toContain("18,000 of 15,400");
+  expect(text(html)).toContain("2,600 over");
+  expect(html).toContain('style="width:100%;background:var(--fill)"');
+  expect(text(html)).toContain("1.25 of 2.5 liters");
+  expect(text(html)).toContain("5 of 10 glasses, 250 ml each");
+});
+
+test("the picked food is drawn, and a made-up one falls back to the burger", async () => {
+  cookie.food = "pizza";
+  expect(await day()).toContain("A pizza with 0 foods");
+  cookie.food = "__proto__";
+  expect(await day()).toContain("A burger with 0 foods");
 });
 
 test("search results show the food, its brand and its servings", async () => {

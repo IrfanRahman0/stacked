@@ -7,12 +7,16 @@ import type { Entry } from "./entries";
 
 export function EntryRow({ entry }: { entry: Entry }) {
   const [state, action, pending] = useActionState(
-    async (_previous: { error?: string; quantity?: string }, form: FormData) => {
+    async (
+      _previous: { error?: string; quantity?: string },
+      form: FormData,
+    ) => {
       const quantity = String(form.get("quantity"));
       const deleting = form.get("do") === "delete";
-      const { error } = await (deleting
-        ? deleteEntryAction(entry.id)
-        : changeQuantityAction(entry.id, quantity)
+      const { error } = await (
+        deleting
+          ? deleteEntryAction(entry.id)
+          : changeQuantityAction(entry.id, quantity)
       ).catch(couldNotSave);
       // This row is about to go, so move keyboard users to the day's heading.
       if (deleting && !error) document.getElementById("day")?.focus();
@@ -25,35 +29,43 @@ export function EntryRow({ entry }: { entry: Entry }) {
 
   return (
     <li>
-      <form action={action}>
-        {entry.name}{" "}
-        <input
-          name="quantity"
-          type="number"
-          inputMode="decimal"
-          min="0"
-          max="10000"
-          step="any"
-          required
-          defaultValue={state.quantity ?? entry.quantity}
-          aria-label={`Amount of ${label}`}
-        />{" "}
-        {byAmount ? entry.serving : `× ${entry.serving}`}{" "}
-        {Math.round(entry.calories * entry.quantity)} calories{" "}
-        <button disabled={pending} aria-label={`Update ${label}`}>
-          Update
-        </button>{" "}
-        <button
-          name="do"
-          value="delete"
-          formNoValidate
-          disabled={pending}
-          aria-label={`Delete ${label}`}
-        >
-          Delete
-        </button>
-        <span role="alert">{state.error}</span>
-      </form>
+      <details>
+        <summary>
+          {entry.name}
+          <span>
+            {Math.round(entry.calories * entry.quantity).toLocaleString(
+              "en-US",
+            )}
+          </span>
+        </summary>
+        <form action={action}>
+          <input
+            name="quantity"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            max="10000"
+            step="any"
+            required
+            defaultValue={state.quantity ?? entry.quantity}
+            aria-label={`Amount of ${label}`}
+          />{" "}
+          {byAmount ? entry.serving : `× ${entry.serving}`}{" "}
+          <button disabled={pending} aria-label={`Update ${label}`}>
+            Update
+          </button>{" "}
+          <button
+            name="do"
+            value="delete"
+            formNoValidate
+            disabled={pending}
+            aria-label={`Delete ${label}`}
+          >
+            Delete
+          </button>
+          <span role="alert">{state.error}</span>
+        </form>
+      </details>
     </li>
   );
 }

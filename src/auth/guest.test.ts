@@ -46,7 +46,7 @@ test("signing up moves a guest's weights into the account", async () => {
 
   const account = await signIn("/sign-up/email", ada, guest.cookie);
 
-  expect(await listWeights(db, account.id)).toEqual([day1]);
+  expect(await listWeights(db, account.id, day2.date)).toEqual([day1]);
   expect(await db.select().from(user).where(eq(user.id, guest.id))).toEqual([]);
 });
 
@@ -59,7 +59,7 @@ test("logging in adds a guest's weights to the account", async () => {
 
   await signIn("/sign-in/email", ada, guest.cookie);
 
-  expect(await listWeights(db, id)).toEqual([day2, day1]);
+  expect(await listWeights(db, id, day2.date)).toEqual([day1, day2]);
 });
 
 test("foods from the same day are kept from both", async () => {
@@ -118,7 +118,7 @@ test("a wrong password leaves the guest's data alone", async () => {
   });
 
   expect(res.status).toBe(401);
-  expect(await listWeights(db, guest.id)).toEqual([day1]);
+  expect(await listWeights(db, guest.id, day2.date)).toEqual([day1]);
 });
 
 test("if the move fails halfway, the guest keeps everything and can retry", async () => {
@@ -144,11 +144,11 @@ test("if the move fails halfway, the guest keeps everything and can retry", asyn
 
   expect(res.status).toBe(500);
   expect(res.headers.getSetCookie()).toEqual([]);
-  expect(await listWeights(db, guest.id)).toEqual([day2, day1]);
+  expect(await listWeights(db, guest.id, day2.date)).toEqual([day1, day2]);
   expect((await sessionFor(auth, guest.cookie))?.user.id).toBe(guest.id);
 
   await signIn("/sign-in/email", ada, guest.cookie);
-  expect(await listWeights(db, id)).toEqual([day2, day1]);
+  expect(await listWeights(db, id, day2.date)).toEqual([day1, day2]);
 });
 
 test("the guest is deleted in the same step as the move, so no save can slip between", async () => {

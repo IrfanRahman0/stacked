@@ -17,7 +17,7 @@ export function WeightForm() {
   );
 
   return (
-    <form action={action}>
+    <form className="weight-form" action={action}>
       <label htmlFor="pounds">Today&apos;s weight (pounds)</label>
       <input
         id="pounds"
@@ -31,7 +31,9 @@ export function WeightForm() {
         defaultValue={state.pounds}
         aria-describedby="weight-error"
       />
-      <button disabled={pending}>{pending ? "Saving…" : "Save"}</button>
+      <button className="button" disabled={pending}>
+        {pending ? "Saving…" : "Save"}
+      </button>
       <p id="weight-error" role="alert">
         {state.error}
       </p>

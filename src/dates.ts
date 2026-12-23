@@ -25,3 +25,18 @@ export function mondayOf(date: string) {
   const day = new Date(`${date}T00:00:00Z`).getUTCDay(); // Sunday is 0
   return shiftDate(date, -((day + 6) % 7));
 }
+
+/** The day in words, such as "Tuesday, December 22". */
+export function formatDate(
+  date: string,
+  options: Intl.DateTimeFormatOptions = {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  },
+) {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+    ...options,
+    timeZone: "UTC",
+  });
+}
