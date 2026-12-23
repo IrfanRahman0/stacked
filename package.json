@@ -11,6 +11,7 @@
     "test:browser": "next build && playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.mjs",
+    "move-online": "node scripts/move-online.mjs",
     "setup": "node scripts/setup.mjs"
   },
   "dependencies": {
