@@ -75,9 +75,9 @@ Example: 14,000 a week is 2,000 a day. Monday is on target and Tuesday is 300 ov
 From several previews, the user picked a black front page with bright colors, a light red Add food button, and huge condensed headings. Sections further down change color.
 - One flowing page, not separate screens: more information keeps arriving while scrolling, and the background color shifts smoothly between sections.
 - The big progress picture is a burger that stacks up from the bottom. Each food is a layer, as thick as its calories. Mostly protein is a patty, mostly fat is cheese, the rest is salad. The top bun waits as a dashed outline at the daily goal and drops on when it is reached.
-- The user can pick a different food picture from a "Change food" button. Sandwich, club and skewer are ruled out. Which others to build is still open. This replaces the shape board.
+- The user can pick a different food picture from a "Change food" button. Sandwich, club and skewer are ruled out. This replaces the shape board.
 - Food pictures keep the same colors and outlines in every style and share one level of detail: burger, pizza, ice cream, sushi, corn, boba tea, salad, parfait, cake, pancakes.
-- Styles: Black (default), White, Ember and Midnight gold. Neon is out. White is a preview the user has not confirmed yet. A switch in the top bar changes the style from anywhere on the page, keeps your place, and remembers the choice.
+- Styles: Black (default), White, Ember and Midnight gold. Neon is out. The user approved this set on 2026-12-22. A switch in the top bar changes the style from anywhere on the page, keeps your place, and remembers the choice.
   - Black: page #161616, light red #ff7b76; last section pale green #dfe6cf, fading in slowly.
   - White: page #fff, text #161616, light red #ff7b76; the opposite of Black.
   - Ember: #001427, #708d81, #f4d58d, #bf0603, #8d0801.
@@ -112,7 +112,7 @@ Set and change the daily calories, water and goal weight, and see progress towar
 - Type a meal: "2 eggs and a banana" finds both foods, to check before saving.
 
 ### Water (asked for 2026-12-22)
-A water bar that fills toward a daily amount the user picks. Guests get it too.
+A water bar that fills toward a daily amount the user picks. Guests get it too. It shows liters first ("1.25 of 2 liters"), then glasses of 250 ml.
 
 ### History
 Charts of daily calories against target, and body weight over time. Weight is a single optional number per day.
