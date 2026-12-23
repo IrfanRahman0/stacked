@@ -7,6 +7,7 @@ const site = "http://127.0.0.1:3100";
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: !!process.env.CI,
+  workers: 1, // one test counts searches, so none may run beside it
   // Uses the Chrome already on this PC and on GitHub's machines.
   use: { baseURL: site, channel: "chrome", trace: "retain-on-failure" },
   webServer: [

@@ -18,7 +18,7 @@ export async function WeightSection({ date }: { date: string }) {
 
   return (
     <section data-colors="weight">
-      <h2>Weight</h2>
+      <h2 data-move="lift">Weight</h2>
       {weights.length === 0 ? (
         <p className="note">No weights yet. Save one to start your line.</p>
       ) : (

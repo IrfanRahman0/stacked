@@ -13,8 +13,8 @@ export function WeekChart(props: {
 
   return (
     <>
-      <ul className="week">
-        {week.map((day) => (
+      <ul className="week" data-move="rise">
+        {week.map((day, index) => (
           <li
             key={day.date}
             aria-current={day.date === date ? "date" : undefined}
@@ -26,7 +26,13 @@ export function WeekChart(props: {
               )}
             </span>
             {day.calories > 0 && (
-              <b style={{ height: `${(day.calories / top) * 100}%` }}>
+              <b
+                data-count
+                style={{
+                  height: `${(day.calories / top) * 100}%`,
+                  animationDelay: `${index * 90}ms`,
+                }}
+              >
                 {Math.round(day.calories).toLocaleString("en-US")}
               </b>
             )}
@@ -37,7 +43,9 @@ export function WeekChart(props: {
           style={{ bottom: `calc(2rem + (100% - 2rem) * ${goal / top})` }}
         />
       </ul>
-      <p className="note">Dashed line: your goal of {goalText}.</p>
+      <p className="note" data-move="arrive">
+        Dashed line: your goal of {goalText}.
+      </p>
     </>
   );
 }

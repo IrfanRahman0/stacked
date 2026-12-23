@@ -3,6 +3,7 @@ import { AccountBar } from "@/auth/account-bar";
 import { isCalendarDate } from "@/dates";
 import { DayLog } from "@/food/day-log";
 import { OpenToday } from "@/food/open-today";
+import { Motion } from "@/look/motion";
 import { Tones } from "@/look/tones";
 import { WeightSection } from "@/weights/weight-section";
 
@@ -27,6 +28,7 @@ async function Day({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       <DayLog date={date} />
       <WeightSection date={date} />
       <Tones />
+      <Motion />
     </>
   );
 }

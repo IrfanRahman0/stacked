@@ -38,6 +38,7 @@ export function GoalsForm(props: {
         <input
           id="goal-calories"
           type="range"
+          data-move="wipe"
           min="1200"
           max="5000"
           step="50"
@@ -53,6 +54,7 @@ export function GoalsForm(props: {
         <input
           id="goal-water"
           type="range"
+          data-move="wipe"
           min="1000"
           max="4000"
           step={glassMl}

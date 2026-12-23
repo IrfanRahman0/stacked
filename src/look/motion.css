@@ -1,0 +1,140 @@
+/* How each piece arrives. Which piece is arriving comes from motion.tsx. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  [data-motion="wait"] {
+    opacity: 0;
+  }
+  [data-motion="enter"] {
+    &[data-move="lift"] {
+      animation: lift 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    &[data-move="arrive"] {
+      animation: arrive 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    &[data-move="side"] {
+      animation: side 0.6s var(--delay) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+    &[data-move="wipe"] {
+      animation: wipe 0.9s cubic-bezier(0.3, 0.8, 0.2, 1);
+    }
+    &[data-move="sweep"] {
+      mask: conic-gradient(#000 var(--sweep), #0000 0);
+      animation: sweep 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    &[data-move="roll"] > svg {
+      animation: roll 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    &[data-move="roll"] > div {
+      animation: arrive 0.6s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+    &[data-move="rise"] b {
+      animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+    &[data-move="rise"] .goal-line {
+      animation: wipe 0.8s 0.55s ease-out backwards;
+    }
+    &[data-move="draw"] polyline {
+      stroke-dasharray: 1;
+      animation: draw 1.4s ease-out;
+    }
+    &[data-move="draw"] circle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pop 0.4s 1.3s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+    }
+  }
+  dialog[open] .ring a {
+    animation: out 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* The food's own moves are in food-motion.tsx. */
+.layer {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.stack {
+  transform-origin: 0 262px;
+}
+.tea {
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+
+@property --sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 360deg;
+}
+@keyframes lift {
+  from {
+    clip-path: inset(-20% 0 120% 0);
+    transform: translateY(55%);
+  }
+  to {
+    clip-path: inset(-20% 0 -30% 0);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+@keyframes side {
+  from {
+    opacity: 0;
+    transform: translateX(3rem);
+  }
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes sweep {
+  from {
+    --sweep: 0deg;
+  }
+}
+@keyframes roll {
+  from {
+    transform: translateX(-7rem) rotate(-270deg);
+  }
+}
+@keyframes rise {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes out {
+  from {
+    transform: translate(var(--x, 0), var(--y, 0)) scale(0.3);
+  }
+}

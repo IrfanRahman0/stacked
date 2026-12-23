@@ -12,6 +12,7 @@ import { type Entry, listEntries, listWeek, meals, total } from "./entries";
 import { EntryRow } from "./entry-row";
 import { FocusDay } from "./focus-day";
 import { MealIcon } from "./meal-icon";
+import { FoodMotion } from "./pictures/food-motion";
 import { FoodPicker } from "./pictures/food-picker";
 import { FoodPicture, isPicture, pictures } from "./pictures/food-picture";
 import { SharePie } from "./share-pie";
@@ -80,15 +81,17 @@ export async function DayLog({ date }: { date: string }) {
         </div>
         <FocusDay />
 
-        <div className="stage">
+        <FoodMotion key={`${date} ${picture}`} left={left}>
           <div>
-            <b className="big">{whole(Math.abs(left))}</b>
+            <b className="big" data-left>
+              {whole(Math.abs(left))}
+            </b>
             {left < 0 ? "over" : "left of"} {whole(goal)}
             <FoodPicker current={picture} entries={entries} goal={goal} />
           </div>
           <FoodPicture name={picture} entries={entries} goal={goal} />
           <AddRing date={date} />
-        </div>
+        </FoodMotion>
 
         <div className="meters">
           <div role="status">
@@ -98,7 +101,7 @@ export async function DayLog({ date }: { date: string }) {
                 {whole(calories)} of {whole(goal)}
               </span>
             </div>
-            <div className="bar">
+            <div className="bar" data-move="wipe">
               {meals.map((meal) => {
                 const eaten = caloriesIn(entries, meal);
                 return (
@@ -127,7 +130,7 @@ export async function DayLog({ date }: { date: string }) {
                 {whole(weekCalories)} of {whole(weekGoal)}
               </span>
             </div>
-            <div className="bar">
+            <div className="bar" data-move="wipe">
               <i
                 style={{
                   width: share(weekCalories, weekGoal),
@@ -147,20 +150,21 @@ export async function DayLog({ date }: { date: string }) {
       </section>
 
       <section data-colors="front">
-        <h2>Meals</h2>
+        <h2 data-move="lift">Meals</h2>
         <div className="meals">
           {entries.length === 0 && <p>Nothing logged yet.</p>}
           {meals.map((meal) => (
             <div
               key={meal}
               className="meal"
+              data-move="roll"
               style={{ color: `var(--${meal})` }}
             >
               <MealIcon meal={meal} />
               <div>
                 <h3>
                   {meal}
-                  <span>{whole(caloriesIn(entries, meal))}</span>
+                  <span data-count>{whole(caloriesIn(entries, meal))}</span>
                 </h3>
                 <ul>
                   {entries
@@ -179,17 +183,17 @@ export async function DayLog({ date }: { date: string }) {
       </section>
 
       <section data-colors="share">
-        <h2>Where it came from</h2>
+        <h2 data-move="lift">Where it came from</h2>
         <SharePie {...total(entries)} />
       </section>
 
       <section data-colors="front">
-        <h2>Goals</h2>
+        <h2 data-move="lift">Goals</h2>
         <GoalsForm key={date} date={date} goals={goals} saved={saved} />
       </section>
 
       <section data-colors="week">
-        <h2>Your week</h2>
+        <h2 data-move="lift">Your week</h2>
         <WeekChart week={week} date={date} goal={goal} />
       </section>
     </>

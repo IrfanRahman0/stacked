@@ -26,13 +26,15 @@ export function WeightChart(props: { weights: Weight[]; goal: number | null }) {
   const day = formatDate(shown.date);
   return (
     <>
-      <p>
-        <b className="big">{shown.pounds} lb</b>
+      <p data-move="arrive">
+        <b className="big" data-count>
+          {`${shown.pounds} lb`}
+        </b>
         {day}
         {goal !== null &&
           `. ${Math.abs(shown.pounds - goal).toFixed(1)} lb from your goal of ${goal} lb`}
       </p>
-      <div className="weight">
+      <div className="weight" data-move="draw">
         <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
           {goal !== null && (
             <line

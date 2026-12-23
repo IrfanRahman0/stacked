@@ -43,7 +43,7 @@ export function SharePie({ protein, carbs, fat }: Nutrition) {
 
   return (
     <div className="pie">
-      <svg viewBox="0 0 200 200" aria-hidden="true">
+      <svg viewBox="0 0 200 200" aria-hidden="true" data-move="sweep">
         {slices.map(({ id, calories, percent, start, end }) => {
           if (calories === 0) return null;
           const look = { fill: `var(--${id})`, stroke: "var(--page)" };
@@ -76,10 +76,10 @@ export function SharePie({ protein, carbs, fat }: Nutrition) {
       </svg>
       <ul>
         {slices.map(({ id, name, grams, percent }) => (
-          <li key={id}>
+          <li key={id} data-move="side">
             <i className="dot" style={{ background: `var(--${id})` }} />
             <span>{name}</span>
-            <b>{percent}%</b>
+            <b data-count>{`${percent}%`}</b>
             <small>{Math.round(grams).toLocaleString("en-US")} g</small>
           </li>
         ))}

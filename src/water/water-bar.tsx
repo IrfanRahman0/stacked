@@ -28,7 +28,7 @@ export function WaterBar(props: { date: string; ml: number; goal: number }) {
           {liters(shown)} of {liters(goal)} liters
         </span>
       </div>
-      <div className="bar">
+      <div className="bar" data-move="wipe">
         <i
           style={{
             width: `${Math.min(100, (shown / goal) * 100)}%`,
