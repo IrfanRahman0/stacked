@@ -29,6 +29,13 @@
       "when": 1797984164465,
       "tag": "0003_food_entries",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797996245986,
+      "tag": "0004_goals_and_water",
+      "breakpoints": true
     }
   ]
 }

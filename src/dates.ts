@@ -19,3 +19,9 @@ export function shiftDate(date: string, days: number) {
   shifted.setUTCDate(shifted.getUTCDate() + days);
   return shifted.toISOString().slice(0, 10);
 }
+
+/** The Monday that starts this day's week. */
+export function mondayOf(date: string) {
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay(); // Sunday is 0
+  return shiftDate(date, -((day + 6) % 7));
+}

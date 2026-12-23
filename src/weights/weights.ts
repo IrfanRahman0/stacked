@@ -10,10 +10,14 @@ export function parseWeight(input: {
   date: unknown;
   pounds: unknown;
 }): Weight | null {
-  const pounds = Math.round(Number(input.pounds) * 10) / 10;
-  if (!(pounds >= 0.1 && pounds <= 1500)) return null;
-  if (!isCalendarDate(input.date)) return null;
+  const pounds = parsePounds(input.pounds);
+  if (pounds === null || !isCalendarDate(input.date)) return null;
   return { date: input.date, pounds };
+}
+
+export function parsePounds(input: unknown): number | null {
+  const pounds = Math.round(Number(input) * 10) / 10;
+  return pounds >= 0.1 && pounds <= 1500 ? pounds : null;
 }
 
 export async function saveWeight(db: Db, userId: string, weight: Weight) {

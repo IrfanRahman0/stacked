@@ -1,5 +1,5 @@
-import { and, asc, eq } from "drizzle-orm";
-import { isCalendarDate } from "@/dates";
+import { and, asc, between, eq, sql } from "drizzle-orm";
+import { isCalendarDate, mondayOf, shiftDate } from "@/dates";
 import type { Db } from "@/db/client";
 import { foodEntries } from "@/db/schema";
 import type { Nutrition } from "./usda";
@@ -86,6 +86,27 @@ export function listEntries(
     .from(foodEntries)
     .where(and(eq(foodEntries.userId, userId), eq(foodEntries.date, date)))
     .orderBy(asc(foodEntries.createdAt), asc(foodEntries.id));
+}
+
+/** Calories for each day of the week that holds this date, Monday first. */
+export async function listWeek(db: Db, userId: string, date: string) {
+  const monday = mondayOf(date);
+  const days = Array.from({ length: 7 }, (_, day) => shiftDate(monday, day));
+  const rows = await db
+    .select({
+      date: foodEntries.date,
+      calories: sql<number>`sum(${foodEntries.calories} * ${foodEntries.quantity})`,
+    })
+    .from(foodEntries)
+    .where(
+      and(
+        eq(foodEntries.userId, userId),
+        between(foodEntries.date, monday, days[6]),
+      ),
+    )
+    .groupBy(foodEntries.date);
+  const logged = new Map(rows.map((row) => [row.date, row.calories]));
+  return days.map((day) => ({ date: day, calories: logged.get(day) ?? 0 }));
 }
 
 export async function changeQuantity(

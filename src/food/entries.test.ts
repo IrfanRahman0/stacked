@@ -6,6 +6,7 @@ import {
   changeQuantity,
   deleteEntry,
   listEntries,
+  listWeek,
   type NewEntry,
   parseEntry,
   parseQuantity,
@@ -131,4 +132,23 @@ test.each([null, undefined, "text", 5, []])("refuses %j as an entry", (input) =>
 
 test("keeps only the fields it knows, so nobody can pick a user or id", () => {
   expect(parseEntry({ ...banana, userId: "u2", id: "x" })).toEqual(banana);
+});
+
+test("the week always has seven days and skips other people's food", async () => {
+  const db = getTestDb();
+  await addEntry(db, "u1", { ...banana, date: "2026-12-21" });
+  await addEntry(db, "u1", { ...egg, date: "2026-12-21" });
+  await addEntry(db, "u1", { ...banana, date: "2026-12-27" });
+  await addEntry(db, "u1", { ...banana, date: "2026-12-20" });
+  await addEntry(db, "u1", { ...banana, date: "2026-12-28" });
+  await addEntry(db, "u2", { ...banana, date: "2026-12-22" });
+  expect(await listWeek(db, "u1", "2026-12-24")).toEqual([
+    { date: "2026-12-21", calories: 320 },
+    { date: "2026-12-22", calories: 0 },
+    { date: "2026-12-23", calories: 0 },
+    { date: "2026-12-24", calories: 0 },
+    { date: "2026-12-25", calories: 0 },
+    { date: "2026-12-26", calories: 0 },
+    { date: "2026-12-27", calories: 200 },
+  ]);
 });

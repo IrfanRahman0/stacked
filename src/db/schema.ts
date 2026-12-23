@@ -3,6 +3,7 @@ import {
   date,
   doublePrecision,
   index,
+  integer,
   numeric,
   pgTable,
   primaryKey,
@@ -100,4 +101,30 @@ export const foodEntries = pgTable(
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (table) => [index().on(table.userId, table.date)],
+);
+
+export const goals = pgTable(
+  "goals",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    week: date({ mode: "string" }).notNull(), // the Monday these goals start
+    calories: integer().notNull(), // a day
+    waterMl: integer("water_ml").notNull(), // a day
+    pounds: numeric({ precision: 5, scale: 1, mode: "number" }),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.week] })],
+);
+
+export const water = pgTable(
+  "water",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    date: date({ mode: "string" }).notNull(), // the user's own calendar day
+    ml: integer().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.date] })],
 );

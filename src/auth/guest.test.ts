@@ -3,6 +3,8 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { user, weights } from "@/db/schema";
 import { testDb } from "@/db/test-db";
 import { addEntry, listEntries, type NewEntry } from "@/food/entries";
+import { getGoals, saveGoals } from "@/goals/goals";
+import { addWater, getWater } from "@/water/water";
 import { listWeights, saveWeight } from "@/weights/weights";
 import { createAuth } from "./auth";
 import { moveGuestData } from "./move-guest-data";
@@ -85,6 +87,25 @@ test("the account's number wins when both have the same day", async () => {
   expect(await db.select().from(weights)).toEqual([{ userId: id, ...day1 }]);
 });
 
+const goals = { calories: 2200, waterMl: 2500, pounds: null };
+
+test("an account's own goals and water win over the guest's", async () => {
+  const db = getTestDb();
+  const { id } = await signIn("/sign-up/email", ada);
+  await saveGoals(db, id, "2026-12-01", goals);
+  await addWater(db, id, day1.date, 250);
+  const guest = await newGuest();
+  await saveGoals(db, guest.id, "2026-12-22", { ...goals, calories: 1500 });
+  for (const date of [day1.date, day1.date, day2.date])
+    await addWater(db, guest.id, date, 250);
+
+  await signIn("/sign-in/email", ada, guest.cookie);
+
+  expect(await getGoals(db, id, "2026-12-22")).toEqual(goals);
+  expect(await getWater(db, id, day1.date)).toBe(250);
+  expect(await getWater(db, id, day2.date)).toBe(250);
+});
+
 test("a wrong password leaves the guest's data alone", async () => {
   const db = getTestDb();
   await signIn("/sign-up/email", ada);
@@ -151,6 +172,8 @@ test("every table that belongs to a user is covered by the move", async () => {
   const addRow: Record<string, (userId: string) => Promise<unknown>> = {
     weights: (userId) => saveWeight(db, userId, day1),
     food_entries: (userId) => addEntry(db, userId, toast),
+    goals: (userId) => saveGoals(db, userId, day1.date, goals),
+    water: (userId) => addWater(db, userId, day1.date, 250),
   };
 
   const { rows } = await db.execute<{ name: string }>(sql`
