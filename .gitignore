@@ -44,3 +44,7 @@ next-env.d.ts
 
 # local database
 /.data/
+
+# local tool files (next dev rewrites AGENTS.md)
+/AGENTS.md
+/.claude/

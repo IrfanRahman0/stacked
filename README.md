@@ -38,10 +38,6 @@ Built with Next.js, React, TypeScript, PostgreSQL, Drizzle and Better Auth. It r
 - **Tested the way it is used.** Over 300 unit and integration tests, and browser tests at phone size. They also check text contrast in every color style.
 - **Released on every push.** Vercel updates the tables, builds, and only then switches over. If a step fails, the old version stays up.
 
-## How it was made
-
-I came up with the product, chose the features, directed the design and tested it on my own phone. Claude Code helped with some parts. The plans we worked from are in `docs/superpowers/`.
-
 ## Run it
 
 ```
